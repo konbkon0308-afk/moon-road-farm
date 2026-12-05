@@ -70,7 +70,7 @@
   #dayBanner{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;background:rgba(59,74,122,.45);pointer-events:none;}
   #dayBanner .card{background:var(--cream);border-radius:24px;padding:26px 40px;text-align:center;box-shadow:var(--shadow);border:3px solid #f3d9ae;}
   #dayBanner .big{font-size:30px;font-weight:800;}
-  #dayBanner .sub{color:var(--ink2);font-weight:700;margin-top:4px;}
+  #dayBanner .sub{color:var(--ink2);font-weight:700;margin-top:4px;white-space:pre-line;line-height:1.55;}
 
   /* ===== Modals ===== */
   .modal{position:fixed;inset:0;z-index:50;display:none;align-items:flex-end;justify-content:center;background:rgba(80,58,30,.38);}
@@ -164,6 +164,7 @@
   <span class="hud-spacer"></span>
   <button class="icon-btn" id="btnQuest">📋 やること</button>
   <button class="icon-btn" id="btnZukanHud">📖 図鑑</button>
+  <button class="icon-btn" id="btnAchHud">🏅 実績</button>
   <button class="icon-btn" id="btnOnlineHud">👥 オンライン</button>
   <button class="icon-btn" id="btnHelp">❓</button>
   <button class="icon-btn" id="sndBtn">🔊</button>
@@ -184,6 +185,7 @@
     <button class="cat-tab" data-cat="fruit">🍎 果物</button>
     <button class="cat-tab" data-cat="rice">🌾 稲・田んぼ</button>
     <button class="cat-tab" data-cat="other">🌻 その他</button>
+    <button class="cat-tab" data-cat="legend">🌙 伝説</button>
   </div>
   <div id="seedBar"></div>
 </div>
@@ -243,9 +245,15 @@
 
 <!-- Zukan modal -->
 <div class="modal" id="zukanModal"><div class="sheet">
-  <h2>📖 作物図鑑（全50種） <button class="x" data-close>✕</button></h2>
-  <p style="margin:0 0 6px;color:var(--ink2);font-weight:700;font-size:13px;">買取価格は「相場のめやす」。実際の価格は毎日変わるよ。おすすめ出荷先は、その作物をいちばん高く買う場所。</p>
+  <h2>📖 作物図鑑（基本50種＋伝説4種） <button class="x" data-close>✕</button></h2>
+  <p style="margin:0 0 6px;color:var(--ink2);font-weight:700;font-size:13px;">買取価格は「相場のめやす」。実際の価格は毎日変わるよ。収穫すると図鑑が埋まって、節目ごとにごほうびも！金品質🥇を収穫すると「金コンプ」になるよ。</p>
   <div id="zukanBody"></div>
+</div></div>
+
+<!-- Achievements modal -->
+<div class="modal" id="achModal"><div class="sheet">
+  <h2>🏅 実績・称号・記録 <button class="x" data-close>✕</button></h2>
+  <div id="achBody"></div>
 </div></div>
 
 <!-- Upgrade modal -->
@@ -286,7 +294,7 @@
     <div style="font-weight:800;font-size:13px;margin-bottom:6px;">通信ログ</div>
     <div id="netLog"></div>
   </div>
-  <p style="font-size:12px;color:var(--ink2);font-weight:700;">バージョン 4 ／ バージョンが違っても警告だけで、接続は切れません。</p>
+  <p style="font-size:12px;color:var(--ink2);font-weight:700;">バージョン 5 ／ バージョンが違っても警告だけで、接続は切れません。</p>
 </div></div>
 
 <!-- Help modal -->
@@ -302,6 +310,10 @@
     <p>🚚 <b>出荷</b>：トラックに近づいて「積む」→「出荷ドライブ」で行き先を選んで運転！市場・ジュース工場・精米所・漬物工場・ジャム工場・飼料工場・花市場で買取価格が違うよ。遠いほどガソリン代がかかり、荷物が多いとトラックが重くなる。夜に届けると🌙月夜ボーナス+10%！</p>
     <p>🔧 <b>アップグレード</b>：畑の左にある工房に近づいて行うよ。畑・田んぼ拡張、スプリンクラー、温室、新しい種、そして乗り物の買い替え（軽トラ→1t→2t→4t冷蔵車）とエンジン強化。まず借金¥600,000の完済を目指そう！お金の単位は現実と同じ「円」だよ。</p>
     <p>💤 <b>おやすみ</b>：家の前に近づくと「おやすみ」ボタンが出るよ。寝ると次の日へ。水をあげた作物がぐんと育つよ。</p>
+    <p>✨ <b>品質とマスタリー</b>：収穫物には品質があるよ（通常／銀🥈／金🥇）。金は約2.5倍、銀は約1.5倍の高値！同じ作物を何度も収穫すると「マスタリー」が上がって、金・銀が出やすくなり、売値も少しずつ上がるよ。</p>
+    <p>📋 <b>工場の注文</b>：相場ボードに、工場からの日替わり注文が出るよ。「○○を△個、○日までに その工場へ」—届けるとボーナスがもらえて、工場との信頼度♥が上がる。信頼度が高い工場は買取が少しずつ良くなるよ。</p>
+    <p>🌙 <b>伝説の作物</b>：条件を満たすと解放される特別な作物が4種あるよ（月光メロンなど）。図鑑の「伝説」欄にヒントがあるよ。</p>
+    <p>🏅 <b>実績と称号</b>：収穫数・売上・走行距離などの記録で実績が解除され、称号が増えていくよ。HUDの「🏅 実績」から確認と称号の切り替えができるよ。借金完済後も「地域いちばんの農場」を目指す長期目標が続くよ。</p>
     <p>👥 <b>オンライン</b>：部屋コード（4文字）で2人協力。同じ農場を手分けして育てよう。</p>
     <p>⌨️ PC操作：WASD / 矢印キーで歩く、E / スペースで近くのボタンを実行、ドライブも WASD / 矢印キー。</p>
     <button class="buy-btn ghost" id="btnReset" style="margin-top:8px;">🗑️ セーブを消して はじめから</button>
@@ -312,7 +324,7 @@
 <div id="startScreen"><div id="startCard">
   <div class="logo"><span class="moon">🌙</span><br>Moon road farm</div>
   <div class="sub">月夜の道のほとりで、のんびり畑しごと。<br>育てて、トラックで走って、いろんな工場へ出荷しよう。</div>
-  <span class="ver">バージョン 4</span>
+  <span class="ver">バージョン 5</span>
   <input type="text" id="nameInput" maxlength="10" placeholder="なまえ（オンライン用）">
   <button class="big-btn green" id="btnStart">▶ 農場をはじめる</button>
   <button class="big-btn blue" id="btnStartOnline">👥 オンラインで一緒に</button>
@@ -320,7 +332,8 @@
     🚶 スティックで歩いて、畑・種屋・トラックに近づくとボタンが出るよ。<br>
     🎥 画面ドラッグで視点を自由に回せる（自動では回らないよ）。ピンチ／ホイールでズーム。<br>
     🌱 植える → 💧 水やり → 🌾 収穫 → 🚚 トラックに積む → 🌙 夜の道を走って市場や工場へ出荷！<br>
-    作物は全50種、お金は現実と同じ「円」。乗り物を買い替えて大きくしていこう。<br>
+    作物は全50種＋伝説4種、お金は現実と同じ「円」。乗り物を買い替えて大きくしていこう。<br>
+    ✨ 収穫には金・銀の品質つき！工場の注文をこなして信頼度を上げ、図鑑コンプと実績・称号を集めよう。<br>
     目標は借金¥600,000の完済と、農場ランク「伝説の農家」！
   </div>
   <p id="saveNote" style="font-size:12px;color:var(--ink2);font-weight:700;margin:10px 0 0;"></p>
@@ -329,10 +342,10 @@
 <script>
 "use strict";
 /* ============================================================
-   Moon road farm  バージョン 4
-   ほんわか3Dファーミングシミュレーター：自分で歩き回る三人称視点・作物50種・田んぼ・工場出荷・車両買い替え・円経済
+   Moon road farm  バージョン 5
+   ほんわか3Dファーミングシミュレーター：自分で歩き回る三人称視点・作物50種＋伝説4種・品質/マスタリー・工場の注文と信頼度・実績と称号・田んぼ・工場出荷・車両買い替え・円経済
    ============================================================ */
-const VERSION = "4";
+const VERSION = "5";
 const SAVE_KEY = "moonroadfarm_save_v1";
 
 /* ---------- 作物データ（全50種・価格は現実の円スケール） ---------- */
@@ -392,9 +405,20 @@ const CROPS = {
   cotton:    {cat:"other",name:"わた（綿）", emoji:"☁️", color:0xffffff, seed:70,  base:300,  days:4, seasons:["夏","秋"], shape:"round"},
   basil:     {cat:"other",name:"バジル",    emoji:"🌿", color:0x4da653, seed:65,  base:210,  days:3, seasons:["夏"], shape:"round"},
   tea:       {cat:"other",name:"お茶（茶葉）",emoji:"🍃", color:0x5d9643, seed:85,  base:480,  days:5, seasons:["春"], shape:"round"},
+  /* ===== 伝説の作物 4種（条件を満たすと解放・図鑑コンプリート対象は基本50種） ===== */
+  moonmelon: {cat:"legend",name:"月光メロン", emoji:"🌕", color:0xdfe8ff, seed:500, base:6800, days:6, seasons:["夏","秋"], shape:"big",
+    legend:{desc:"月夜の出荷を3回すると種屋に並ぶ", check:()=>(S.nightTrips||0)>=3}},
+  rainbowcarrot:{cat:"legend",name:"虹にんじん",emoji:"🌈", color:0xff9ff3, seed:200, base:2400, days:4, seasons:["春","秋"], shape:"small",
+    legend:{desc:"累計250個収穫すると種屋に並ぶ", check:()=>(S.totalHarvest||0)>=250}},
+  goldenrice:{cat:"legend",name:"黄金米",     emoji:"🌾", color:0xffd94a, seed:300, base:3000, days:6, seasons:["春","夏","秋"], shape:"tall", paddy:true,
+    legend:{desc:"お米類のマスタリー合計40で種屋に並ぶ", check:()=>["rice","mochigome","sakamai","kodaimai","renkon"].reduce((a,id)=>a+(S.mastery[id]||0),0)>=40}},
+  yoruichigo:{cat:"legend",name:"夜いちご",   emoji:"🍓", color:0x8a5aa8, seed:260, base:2600, days:4, seasons:["春","冬"], shape:"small",
+    legend:{desc:"いちごのマスタリーLv3で種屋に並ぶ", check:()=>masteryLv("strawberry")>=3}},
 };
+function isPaddyCrop(c){ return !!c && (c.cat==="rice" || !!c.paddy); }
 const CROP_IDS = Object.keys(CROPS);
-const CATS = [["veg","🥬 野菜"],["fruit","🍎 果物"],["rice","🌾 稲・田んぼ"],["other","🌻 その他"]];
+const CATS = [["veg","🥬 野菜"],["fruit","🍎 果物"],["rice","🌾 稲・田んぼ"],["other","🌻 その他"],["legend","🌙 伝説"]];
+const BASE50 = CROP_IDS.filter(id=>!CROPS[id].legend);
 function catName(cat){ const f=CATS.find(c=>c[0]===cat); return f?f[1]:cat; }
 const SEASONS = ["春","夏","秋","冬"];
 const WEATHERS = [
@@ -422,6 +446,7 @@ const UPGRADES = [
   {key:"water",    icon:"🚿", name:"じょうろ強化",     max:2, costs:[50000,150000],      desc:l=>["1マスに水やり","十字の5マスに水やり","周り9マスに水やり"][l]},
   {key:"basket",   icon:"🧺", name:"収穫カゴ強化",     max:2, costs:[50000,150000],      desc:l=>["1マスずつ収穫","十字の実りを一括収穫","周り9マスを一括収穫"][l]},
   {key:"greenhouse",icon:"🏠", name:"温室を建てる",     max:1, costs:[800000],           desc:l=>l? "季節を問わず育つ4マスがある":"季節を問わず育つ4マスが増える"},
+  {key:"expand",   icon:"🗺️", name:"土地を広げる",     max:2, costs:[900000,2000000],   desc:l=>"畑が +"+[0,4,8][l]+" マス広くなる（借金完済後の夢）"},
   {key:"unlock_grape",icon:"🍇",name:"ぶどうの種を解放", max:1, costs:[30000],         desc:l=>l?"解放ずみ":"ぶどう＆シャインマスカット（秋の高級フルーツ）"},
   {key:"unlock_melon",icon:"🍈",name:"メロンの種を解放", max:1, costs:[40000],         desc:l=>l?"解放ずみ":"夏の王様・1玉¥2,800の主役"},
   {key:"unlock_peach",icon:"🍑",name:"ももの種を解放",   max:1, costs:[35000],         desc:l=>l?"解放ずみ":"夏の甘い人気者"},
@@ -443,7 +468,7 @@ function bestDestFor(id){ let best=DESTS[0],bm=-1; DESTS.forEach(d=>{ const m=de
 
 /* ---------- 状態 ---------- */
 function freshState(){
-  const plots=[]; for(let i=0;i<36;i++) plots.push({crop:null,growth:0,watered:false});
+  const plots=[]; for(let i=0;i<48;i++) plots.push({crop:null,growth:0,watered:false});
   const paddy=[]; for(let i=0;i<PADDY_MAX;i++) paddy.push({crop:null,growth:0,watered:true});
   return {
     yenV2:true,
@@ -451,10 +476,13 @@ function freshState(){
     weather:"sunny", prices:{}, special:null,
     seeds:{tomato:5,potato:5,carrot:3,rice:4},
     inventory:{}, truckLoad:{},
-    upgrades:{field:0,paddy:0,sprinkler:0,vehicle:0,engine:0,water:0,basket:0,greenhouse:0,unlock_grape:0,unlock_melon:0,unlock_peach:0,unlock_tropical:0},
+    upgrades:{field:0,paddy:0,sprinkler:0,vehicle:0,engine:0,water:0,basket:0,greenhouse:0,expand:0,unlock_grape:0,unlock_melon:0,unlock_peach:0,unlock_tropical:0},
     plots:plots, paddy:paddy,
     quests:{plant:false,water:false,harvest:false,load:false,sell:false,repay:false},
     dayTime:0.05,
+    /* v5：やりこみ要素 */
+    mastery:{}, zukan:{}, trust:{}, orders:[], ach:{}, title:"",
+    goldCount:0, driveMeters:0, nightTrips:0, ordersDone:0, dayEarned:0, zukanClaimed:{},
   };
 }
 let S = freshState();
@@ -464,16 +492,29 @@ let myName = "こうた";
 let started = false;
 
 function seasonOf(day){ return SEASONS[Math.floor((day-1)/7)%4]; }
-function plotCount(){ return FIELD_SIZES[S.upgrades.field] + (S.upgrades.greenhouse?4:0); }
-function isGhPlot(idx){ return idx >= FIELD_SIZES[S.upgrades.field]; }
+function plotCount(){ return fieldBase() + (S.upgrades.greenhouse?4:0); }
+function isGhPlot(idx){ return idx >= fieldBase(); }
 function paddyCount(){ return PADDY_SIZES[S.upgrades.paddy||0]; }
 function vehicle(){ return VEHICLES[S.upgrades.vehicle||0]; }
 function truckCap(){ return vehicle().cap; }
 function truckSpeedMul(){ return vehicle().speed*(1+0.12*(S.upgrades.engine||0)); }
 function fuelCostFor(dist){ return Math.round(dist*1.0*vehicle().fuel); }
-function invTotal(o){ return Object.values(o||{}).reduce((a,b)=>a+b,0); }
+function invTotal(o){ return Object.values(o||{}).reduce((a,b)=>a+cntOf(b),0); }
+function expandBonus(){ return [0,4,8][S.upgrades.expand||0]||0; }
+function fieldBase(){ return FIELD_SIZES[S.upgrades.field]+expandBonus(); }
 function rankName(){ let r=RANKS[0][1]; for(const [t,n] of RANKS) if(S.totalEarned>=t) r=n; return r; }
-function cropUnlocked(id){ const u=CROPS[id].unlock; return !u || S.upgrades[u]>0; }
+function cropUnlocked(id){ const c=CROPS[id]; if(c.legend) return c.legend.check(); const u=c.unlock; return !u || S.upgrades[u]>0; }
+/* ---------- 品質・マスタリー・信頼度 ---------- */
+function cntOf(v){ if(v==null) return 0; if(typeof v==="number") return v; return (v.n||0)+(v.s||0)+(v.g||0); }
+function qObj(n,s,g){ return {n:n||0,s:s||0,g:g||0}; }
+function masteryLv(id){ const m=(S.mastery&&S.mastery[id])||0; const th=[0,8,25,60,130]; let lv=0; th.forEach((t,i)=>{ if(m>=t) lv=i; }); return lv; }
+function masteryLvSum(){ return CROP_IDS.reduce((a,id)=>a+masteryLv(id),0); }
+function trustLv(destId){ const p=(S.trust&&S.trust[destId])||0; return Math.min(5,Math.floor(p/4)); }
+function trustLvSum(){ return DESTS.reduce((a,d)=>a+trustLv(d.id),0); }
+function zukanCount(){ return BASE50.filter(id=>S.zukan[id]&&S.zukan[id].h>0).length; }
+function zukanGoldCount(){ return BASE50.filter(id=>S.zukan[id]&&S.zukan[id].g>0).length; }
+function farmScore(){ return Math.floor(S.totalEarned/20000)+Math.round(zukanCount()/BASE50.length*100)+trustLvSum()*4+masteryLvSum()*2+(S.ordersDone||0); }
+function farmStage(){ const s=farmScore(); if(s>=300) return "地域いちばんの農場"; if(s>=160) return "地域の有力農場"; if(s>=80) return "町の農場"; return "集落の農場"; }
 function fmt(n){ return Math.floor(n).toLocaleString("ja-JP"); }
 
 /* ---------- セーブ ---------- */
@@ -488,8 +529,12 @@ function loadGame(){
     const d=JSON.parse(raw); const f=freshState();
     S=Object.assign(f,d); S.upgrades=Object.assign(f.upgrades,d.upgrades||{});
     S.seeds=Object.assign({},d.seeds||{}); S.quests=Object.assign(f.quests,d.quests||{});
-    if(!Array.isArray(S.plots)||S.plots.length<36){ const p=f.plots; (d.plots||[]).forEach((v,i)=>{ if(i<36) p[i]=v; }); S.plots=p; }
+    if(!Array.isArray(S.plots)||S.plots.length<48){ const p=f.plots; (d.plots||[]).forEach((v,i)=>{ if(i<48) p[i]=v; }); S.plots=p; }
     if(!Array.isArray(S.paddy)||S.paddy.length<PADDY_MAX){ const p=f.paddy; (d.paddy||[]).forEach((v,i)=>{ if(i<PADDY_MAX) p[i]=v; }); S.paddy=p; }
+    /* v5移行：旧セーブの在庫（数値）→品質つきオブジェクトへ。新フィールドは freshState の初期値で補完 */
+    const normQ=o=>{ const r={}; for(const k in (o||{})){ const v=o[k]; r[k]=(typeof v==="number")?qObj(v,0,0):qObj(v.n||0,v.s||0,v.g||0); } return r; };
+    S.inventory=normQ(S.inventory); S.truckLoad=normQ(S.truckLoad);
+    S.mastery=S.mastery||{}; S.zukan=S.zukan||{}; S.trust=S.trust||{}; S.orders=Array.isArray(S.orders)?S.orders:[]; S.ach=S.ach||{}; S.zukanClaimed=S.zukanClaimed||{};
     /* v1（G表記）→ v2（円）への自動移行：所持金・累計は×100、借金は新規¥600,000に対する残り割合を維持。二重換算防止に yenV2 フラグを使う */
     if(!d.yenV2){
       S.money=Math.round((S.money||0)*100);
@@ -520,6 +565,11 @@ function sfx(kind){
   else if(kind==="buy"){ tone(740,0,0.1,"triangle",0.1); tone(988,0.08,0.16,"triangle",0.09); }
   else if(kind==="error"){ tone(220,0,0.18,"sine",0.09); }
   else if(kind==="pop"){ tone(440,0,0.08,"sine",0.09); }
+  else if(kind==="splash"){ tone(1200,0,0.07,"sine",0.05); tone(900,0.05,0.08,"sine",0.05); tone(700,0.11,0.1,"sine",0.04); }
+  else if(kind==="gold"){ tone(1560,0,0.12,"sine",0.08); tone(2090,0.08,0.16,"sine",0.08); tone(2630,0.16,0.26,"sine",0.07); }
+  else if(kind==="fanfare"){ [523,659,784,1046].forEach((f,i)=>tone(f,i*0.09,0.22,"triangle",0.09)); }
+  else if(kind==="chirp"){ const b=2200+Math.random()*600; tone(b,0,0.07,"sine",0.028); tone(b*1.18,0.09,0.06,"sine",0.024); }
+  else if(kind==="cricket"){ tone(4200,0,0.05,"sine",0.012); tone(4200,0.09,0.05,"sine",0.012); }
 }
 
 /* ---------- トースト ---------- */
@@ -544,6 +594,9 @@ const keyVec={x:0,y:0};      /* WASD（スティックと同じ向き） */
 let camYaw=Math.PI, camPitch=0.46, camDist=9.0, camPos=null, ctxPrimary=null;
 const COLLIDERS=[{x:-11.5,z:-6.5,r:2.9},{x:12.5,z:-6,r:2.8},{x:-12.5,z:3.5,r:2.6},{x:6.6,z:6,r:1.8},{x:34,z:-14,r:4.2},{x:40.5,z:-15,r:1.8},{x:-30,z:-20,r:1.7}];
 let windmillBlades=null; const cloudGroups=[];
+/* v5：世界の生活感 */
+let npcVillager=null, npcWp=0, npcWait=0; const npcPath=[[20,9.6],[6,9.6],[-8,4],[-16,9.6],[-26,9.6],[-26,13.4],[20,13.4]];
+const birds=[], smokePuffs=[], laundryCloths=[], cows=[], chickens=[], farmLampMats=[], farmLampLights=[];
 function angLerp(a,b,t){ let d=(b-a)%(Math.PI*2); if(d>Math.PI)d-=Math.PI*2; if(d<-Math.PI)d+=Math.PI*2; return a+d*t; }
 
 function makeTextSprite(text,opts){
@@ -593,9 +646,53 @@ function makeTruck(color){
   g.userData.cargo=new THREE.Group(); g.userData.cargo.position.set(0,1.05,0.8); g.add(g.userData.cargo);
   return g;
 }
+/* ---------- パーティクル（作業の手応え） ---------- */
+const parts=[]; const partGeo=new THREE.SphereGeometry(0.09,6,5); const partMats={};
+function partMat(color){ if(!partMats[color]) partMats[color]=new THREE.MeshBasicMaterial({color:color,transparent:true}); return partMats[color]; }
+function burst(x,y,z,color,n,spread,up){
+  if(!farmScene) return;
+  for(let i=0;i<(n||8);i++){ const m=new THREE.Mesh(partGeo,partMat(color));
+    m.position.set(x+(Math.random()-0.5)*0.5,y,z+(Math.random()-0.5)*0.5);
+    m.userData.v={x:(Math.random()-0.5)*(spread||1.6),y:(up||2.2)*Math.random()+0.8,z:(Math.random()-0.5)*(spread||1.6)};
+    m.userData.life=0.65+Math.random()*0.3; farmScene.add(m); parts.push(m); }
+  if(parts.length>240){ const old=parts.splice(0,parts.length-240); old.forEach(m=>farmScene.remove(m)); }
+}
+function updateParts(dt){
+  for(let i=parts.length-1;i>=0;i--){ const m=parts[i]; m.userData.life-=dt;
+    if(m.userData.life<=0){ farmScene.remove(m); parts.splice(i,1); continue; }
+    m.userData.v.y-=4.5*dt; m.position.x+=m.userData.v.x*dt; m.position.y+=m.userData.v.y*dt; m.position.z+=m.userData.v.z*dt;
+    if(m.position.y<0.06) m.position.y=0.06;
+    m.scale.setScalar(Math.max(0.15,Math.min(1,m.userData.life*2.4))); }
+}
+/* ---------- 収穫の品質ロール ---------- */
+function rollQuality(id){
+  const lv=masteryLv(id); const r=Math.random();
+  const g=0.02+0.015*lv, s=0.12+0.04*lv;
+  if(r<g) return "g"; if(r<g+s) return "s"; return "n";
+}
+function addHarvest(id,q){
+  const cur=S.inventory[id]||qObj(); cur[q]=(cur[q]||0)+1; S.inventory[id]=cur;
+  S.totalHarvest++; S.mastery[id]=(S.mastery[id]||0)+1;
+  const z=S.zukan[id]||(S.zukan[id]={h:0,g:0}); z.h++; if(q==="g"){ z.g++; S.goldCount=(S.goldCount||0)+1; }
+}
+/* ---------- 乗り物の見た目（買い替えで色と大きさが変わる） ---------- */
+function truckStyle(){ const v=S.upgrades.vehicle||0; return {color:[0xf2f0e6,0x8ec9ee,0xffb59e,0x5a6da8][v], s:[1,1.1,1.22,1.36][v]}; }
+let lastVehicleLv=-1;
+function refreshTruckModels(){
+  const st=truckStyle(); lastVehicleLv=S.upgrades.vehicle||0;
+  if(farmTruck&&farmScene){ const p=farmTruck.position.clone(), r=farmTruck.rotation.y;
+    farmScene.remove(farmTruck); farmTruck=makeTruck(st.color); farmTruck.scale.setScalar(st.s);
+    farmTruck.position.copy(p); farmTruck.rotation.y=r; farmScene.add(farmTruck); refreshTruckCargo(farmTruck); }
+  if(drive.truck&&drive.scene){ const p=drive.truck.position.clone();
+    drive.scene.remove(drive.truck); drive.truck=makeTruck(st.color); drive.truck.scale.setScalar(st.s);
+    drive.truck.position.copy(p); drive.truck.rotation.y=Math.PI; drive.scene.add(drive.truck); refreshTruckCargo(drive.truck); }
+}
+/* 借金完済の旗など、状態で変わる農場の小物 */
+let debtFlagMesh=null;
+function refreshFarmProps(){ if(debtFlagMesh) debtFlagMesh.visible=(S.debt<=0); }
 function refreshTruckCargo(truck){
   const cg=truck.userData.cargo; while(cg.children.length) cg.remove(cg.children[0]);
-  let i=0; const items=[]; for(const id in S.truckLoad){ for(let k=0;k<S.truckLoad[id];k++) items.push(id); }
+  let i=0; const items=[]; for(const id in S.truckLoad){ for(let k=0;k<cntOf(S.truckLoad[id]);k++) items.push(id); }
   items.slice(0,24).forEach(id=>{
     const x=(i%3-1)*0.42, z=Math.floor(i/3)%3*0.5-0.5, y=Math.floor(i/9)*0.34;
     ball(0.20,CROPS[id].color,x,0.15+y,z,cg); i++;
@@ -603,7 +700,10 @@ function refreshTruckCargo(truck){
 }
 function plotPos(idx){
   const cols=Math.ceil(Math.sqrt(FIELD_SIZES[S.upgrades.field]));
-  if(isGhPlot(idx)){ const gi=idx-FIELD_SIZES[S.upgrades.field]; const gx=cols*1.25+3.4; return {x:gx+(gi%2)*2.3, z:-2.3+Math.floor(gi/2)*2.3, gh:true}; }
+  if(isGhPlot(idx)){ const gi=idx-fieldBase(); const gx=cols*1.25+3.4; return {x:gx+(gi%2)*2.3, z:-2.3+Math.floor(gi/2)*2.3, gh:true}; }
+  if(idx>=FIELD_SIZES[S.upgrades.field]){ /* 土地拡張ぶんは畑の東に2列で増える */
+    const ei=idx-FIELD_SIZES[S.upgrades.field]; const ex=(cols-1)/2*2.3+3.4;
+    return {x:ex+(ei%2)*2.3, z:-2.3+Math.floor(ei/2)*2.3, gh:false}; }
   const r=Math.floor(idx/cols), c=idx%cols;
   return {x:(c-(cols-1)/2)*2.3, z:(r-(cols-1)/2)*2.3, gh:false};
 }
@@ -777,7 +877,7 @@ function buildFarm(){
   glass.position.y=1.5; gh.add(glass);
   box(6.4,0.25,6.0,0x9fd8e8,0,2.7,0,gh);
   // 畑マス
-  for(let i=0;i<40;i++){
+  for(let i=0;i<48;i++){
     const g=new THREE.Group(); farmScene.add(g); plotGroups.push(g);
     const soil=box(1.95,0.26,1.95,0x9a6b4f,0,0.13,0,g); soil.name="soil";
     const hit=new THREE.Mesh(new THREE.BoxGeometry(2.25,1.4,2.25), new THREE.MeshBasicMaterial({visible:false}));
@@ -797,6 +897,49 @@ function buildFarm(){
   }
   const paddySign=makeTextSprite("🌾 田んぼ",{fs:48,bg:"rgba(255,248,236,0.92)",scale:0.006});
   paddySign.position.set(-6.4,1.7,8.0); farmScene.add(paddySign);
+  /* ===== v5：生活の小物 ===== */
+  // 村人NPC（道と農場をのんびり歩く）
+  npcVillager=makeFarmer(0xa8d47a); npcVillager.position.set(20,0,9.6); farmScene.add(npcVillager);
+  const npcSign=makeTextSprite("村人 そら",{fs:44,bg:"rgba(255,248,236,0.9)",scale:0.0055});
+  npcSign.position.y=2.15; npcVillager.add(npcSign);
+  // 放牧の牛（納屋の西の牧場）
+  function cowAt(x,z,ry){ const c=new THREE.Group(); c.position.set(x,0,z); c.rotation.y=ry; farmScene.add(c);
+    box(1.15,0.72,0.66,0xffffff,0,0.78,0,c); box(0.3,0.2,0.3,0x2b2b2b,0.25,0.95,0.1,c); box(0.26,0.18,0.26,0x2b2b2b,-0.3,0.7,-0.12,c);
+    const head=box(0.5,0.42,0.44,0xffffff,0,0.92,0.52,c); box(0.2,0.16,0.1,0xffb7c5,0,0.8,0.78,c);
+    box(0.13,0.55,0.13,0xffffff,-0.4,0.27,0.22,c); box(0.13,0.55,0.13,0xffffff,0.4,0.27,0.22,c);
+    box(0.13,0.55,0.13,0xffffff,-0.4,0.27,-0.22,c); box(0.13,0.55,0.13,0xffffff,0.4,0.27,-0.22,c);
+    c.userData.head=head; cows.push(c); return c; }
+  cowAt(27.5,-5.5,0.6); cowAt(30.5,-2.5,-0.8); cowAt(25.5,-9.5,2.4);
+  for(let fx2=23;fx2<=33;fx2+=2.5){ box(0.12,0.8,0.12,0xa9805a,fx2,0.4,-11.8,farmScene); box(0.12,0.8,0.12,0xa9805a,fx2,0.4,0.2,farmScene); }
+  for(let fz2=-11.8;fz2<=0.2;fz2+=2.5){ box(0.12,0.8,0.12,0xa9805a,23,0.4,fz2,farmScene); box(0.12,0.8,0.12,0xa9805a,33,0.4,fz2,farmScene); }
+  // にわとり（家のそばでついばむ）
+  function chickenAt(x,z){ const c=new THREE.Group(); c.position.set(x,0,z); farmScene.add(c);
+    ball(0.17,0xffffff,0,0.3,0,c); ball(0.11,0xffffff,0,0.47,0.1,c); ball(0.055,0xe74c3c,0,0.58,0.1,c);
+    box(0.05,0.05,0.09,0xf59b23,0,0.44,0.22,c); c.userData.phase=Math.random()*6; chickens.push(c); return c; }
+  chickenAt(-8.2,-1.6); chickenAt(-7.4,-2.6); chickenAt(-9.1,-3.1);
+  // 空を回る鳥
+  for(let i=0;i<5;i++){ const b=new THREE.Group(); farmScene.add(b);
+    ball(0.14,0x5b4636,0,0,0,b);
+    const w1=box(0.55,0.05,0.18,0x5b4636,-0.32,0.05,0,b); const w2=box(0.55,0.05,0.18,0x5b4636,0.32,0.05,0,b);
+    b.userData={ang:i*1.26, r:34+i*4, h:19+(i%3)*3, sp:0.05+ (i%3)*0.012, w1:w1, w2:w2}; birds.push(b); }
+  // 家の煙突の煙
+  box(0.5,1.1,0.5,0xb08968,-12.9,4.6,-7.3,farmScene);
+  for(let i=0;i<6;i++){ const m=new THREE.Mesh(new THREE.SphereGeometry(0.32,8,6), new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:0.55}));
+    m.position.set(-12.9,5.3,-7.3); m.userData.ph=i/6; farmScene.add(m); smokePuffs.push(m); }
+  // 洗濯物（家の横でゆれる）
+  box(0.09,1.9,0.09,0x9a6b4f,-15.6,0.95,-3.4,farmScene); box(0.09,1.9,0.09,0x9a6b4f,-13.2,0.95,-3.4,farmScene);
+  box(2.5,0.05,0.05,0xd9c9a8,-14.4,1.88,-3.4,farmScene);
+  [[0xffb7c5,-0.75],[0xffffff,0],[0x8ec9ee,0.75]].forEach(cd=>{ const cl=box(0.62,0.8,0.04,cd[0],-14.4+cd[1],1.45,-3.4,farmScene); laundryCloths.push(cl); });
+  // 道路沿いの街灯（夜に灯る）
+  [-22,-11,11,22].forEach(lx=>{ box(0.13,3.1,0.13,0x6b6b7a,lx,1.55,9.6,farmScene);
+    const bulbMat=new THREE.MeshLambertMaterial({color:0xfff2b0,emissive:0x000000});
+    const bulb=new THREE.Mesh(new THREE.SphereGeometry(0.17,8,6),bulbMat); bulb.position.set(lx,3.2,9.6); farmScene.add(bulb); farmLampMats.push(bulbMat); });
+  [[-11],[11]].forEach(lx=>{ const pl=new THREE.PointLight(0xffd9a0,0,15); pl.position.set(lx[0],3.1,9.6); farmScene.add(pl); farmLampLights.push(pl); });
+  // 借金完済の旗（家の屋根・完済で立つ）
+  const flagG=new THREE.Group(); flagG.position.set(-11.5,0,-6.5); farmScene.add(flagG);
+  box(0.07,2.4,0.07,0x9a6b4f,1.6,5.2,0,flagG);
+  const flagCloth=box(0.95,0.6,0.04,0xffd94a,2.1,6.05,0,flagG); laundryCloths.push(flagCloth);
+  debtFlagMesh=flagG; flagG.visible=false;
   // アバター＆トラック
   avatar=makeFarmer(AV_COLORS[0]); avatar.position.set(3,0,5); farmScene.add(avatar);
   remoteAvatar=makeFarmer(AV_COLORS[1]); remoteAvatar.visible=false; farmScene.add(remoteAvatar);
@@ -839,14 +982,14 @@ function layoutFarm(){
     g.userData.gh=p.gh;
   }
   const gh=farmScene.getObjectByName("greenhouse");
-  if(gh){ const p0=plotPos(FIELD_SIZES[S.upgrades.field]);
+  if(gh){ const p0=plotPos(fieldBase());
     gh.visible=!!S.upgrades.greenhouse; if(p0) gh.position.set(p0.x+1.15,0,p0.z+1.15); }
   layoutPaddy();
   refreshAllPlots(); refreshSprinklers();
 }
 function sprinklerCovers(idx){
   const lv=S.upgrades.sprinkler; if(!lv) return false; if(lv>=3) return true;
-  const n=FIELD_SIZES[S.upgrades.field]; if(idx>=n) return true;
+  const n=fieldBase(); if(idx>=n) return true;
   return lv===1 ? (idx%3===0) : (idx%3!==2);
 }
 function refreshSprinklers(){
@@ -886,48 +1029,61 @@ function refreshPlot(i){
   const g=plotGroups[i]; if(!g) return; const plot=S.plots[i];
   const soil=g.getObjectByName("soil"); if(soil) soil.material.color.set(plot.watered?0x6f4a33:0x9a6b4f);
   const old=g.getObjectByName("crop"); if(old) g.remove(old);
-  const cg=cropVisual(plot); cg.name="crop"; g.add(cg);
+  const cg=cropVisual(plot); cg.name="crop";
+  const key=plot.crop?plot.crop+":"+Math.floor(Math.min(1,plot.growth/CROPS[plot.crop].days)*3):"";
+  if(old&&old.userData.key===key){ cg.userData.key=key; cg.userData.born=old.userData.born; }
+  else { cg.userData.key=key; cg.userData.born=performance.now(); if(key) cg.scale.setScalar(0.3); }
+  g.add(cg);
 }
 function refreshPaddyPlot(i){
   const g=paddyGroups[i]; if(!g||!S.paddy[i]) return; const plot=S.paddy[i];
   const old=g.getObjectByName("crop"); if(old) g.remove(old);
-  const cg=cropVisual(plot); cg.name="crop"; g.add(cg);
+  const cg=cropVisual(plot); cg.name="crop";
+  const key=plot.crop?plot.crop+":"+Math.floor(Math.min(1,plot.growth/CROPS[plot.crop].days)*3):"";
+  if(old&&old.userData.key===key){ cg.userData.key=key; cg.userData.born=old.userData.born; }
+  else { cg.userData.key=key; cg.userData.born=performance.now(); if(key) cg.scale.setScalar(0.3); }
+  g.add(cg);
 }
 function refreshAllPlots(){ for(let i=0;i<plotCount();i++) refreshPlot(i); for(let i=0;i<paddyCount();i++) refreshPaddyPlot(i); if(farmTruck) refreshTruckCargo(farmTruck); }
 
 /* ============================================================
    ゲームロジック
    ============================================================ */
-function afterChange(){ refreshHUD(); renderSeedBar(); renderInvBar(); saveSoon(); if(net.role!=="guest") netBroadcastState(); }
+function afterChange(){ checkAchievements(false); refreshHUD(); renderSeedBar(); renderInvBar(); saveSoon(); if(net.role!=="guest") netBroadcastState(); }
 function areaOffsets(lv){ if(lv<=0) return [[0,0]]; if(lv===1) return [[0,0],[1,0],[-1,0],[0,1],[0,-1]]; const o=[]; for(let x=-1;x<=1;x++) for(let z=-1;z<=1;z++) o.push([x,z]); return o; }
 function neighborIdx(idx,dx,dz){
-  const cols=Math.ceil(Math.sqrt(FIELD_SIZES[S.upgrades.field])); const n=FIELD_SIZES[S.upgrades.field];
-  if(idx>=n || isGhPlot(idx)) return -1;
+  const cols=Math.ceil(Math.sqrt(FIELD_SIZES[S.upgrades.field])); const n=fieldBase();
+  if(idx>=FIELD_SIZES[S.upgrades.field] || isGhPlot(idx)) return -1;
   const r=Math.floor(idx/cols), c=idx%cols, nr=r+dz, nc=c+dx;
   if(nr<0||nc<0||nc>=cols) return -1; const ni=nr*cols+nc; return ni<n?ni:-1;
 }
 function doPlotLocal(idx,who){
   const p=S.plots[idx]; if(!p) return;
   if(!p.crop){
-    if(CROPS[selSeed]&&CROPS[selSeed].cat==="rice"){ toast("🌾 それは田んぼに植える作物だよ。手前の水色の田んぼに近づいてね"); sfx("error"); return; }
-    if(!cropUnlocked(selSeed)){ toast("その種はまだ解放されていないよ"); sfx("error"); return; }
+    if(isPaddyCrop(CROPS[selSeed])){ toast("🌾 それは田んぼに植える作物だよ。手前の水色の田んぼに近づいてね"); sfx("error"); return; }
+    if(!cropUnlocked(selSeed)){ toast(CROPS[selSeed].legend?("🌙 伝説の作物："+CROPS[selSeed].legend.desc):"その種はまだ解放されていないよ"); sfx("error"); return; }
     if((S.seeds[selSeed]||0)<=0){ toast(CROPS[selSeed].emoji+" "+CROPS[selSeed].name+"の種がないよ。種屋で買ってね"); sfx("error"); return; }
     S.seeds[selSeed]--; p.crop=selSeed; p.growth=0; p.watered=(S.weather==="rain")||sprinklerCovers(idx);
     S.quests.plant=true; sfx("plant");
+    const pp0=plotPos(idx); burst(pp0.x,0.45,pp0.z,0x9a6b4f,6,1.2,1.6); burst(pp0.x,0.6,pp0.z,0x7ec850,5,1.2,2.0);
     const season=seasonOf(S.day);
     if(!isGhPlot(idx) && !CROPS[selSeed].seasons.includes(season)) toast("季節外れ…育ちがゆっくりになるよ 🍂");
     else toast(CROPS[selSeed].emoji+" "+CROPS[selSeed].name+"を植えたよ");
   } else if(p.growth>=CROPS[p.crop].days){
-    const offs=areaOffsets(S.upgrades.basket); let got={};
+    const offs=areaOffsets(S.upgrades.basket); let got={}, gotGold=0, gotSilver=0;
     offs.forEach(o=>{ const ni=o[0]===0&&o[1]===0?idx:neighborIdx(idx,o[0],o[1]); if(ni<0) return; const q=S.plots[ni];
-      if(q.crop && q.growth>=CROPS[q.crop].days){ got[q.crop]=(got[q.crop]||0)+1; S.inventory[q.crop]=(S.inventory[q.crop]||0)+1; S.totalHarvest++; q.crop=null; q.growth=0; q.watered=false; refreshPlot(ni); } });
-    if(Object.keys(got).length){ S.quests.harvest=true; sfx("harvest");
-      toast("収穫！ "+Object.keys(got).map(id=>CROPS[id].emoji+"×"+got[id]).join(" ")); }
+      if(q.crop && q.growth>=CROPS[q.crop].days){ const ql=rollQuality(q.crop); addHarvest(q.crop,ql);
+        if(ql==="g") gotGold++; if(ql==="s") gotSilver++;
+        got[q.crop]=(got[q.crop]||0)+1;
+        const pp=plotPos(ni); burst(pp.x,0.9,pp.z,CROPS[q.crop].color,7,1.8,2.6); if(ql==="g") burst(pp.x,1.35,pp.z,0xffd94a,7,1.5,2.6); else if(ql==="s") burst(pp.x,1.3,pp.z,0xdfe6ee,5,1.3,2.2);
+        q.crop=null; q.growth=0; q.watered=false; refreshPlot(ni); } });
+    if(Object.keys(got).length){ S.quests.harvest=true; sfx(gotGold?"gold":"harvest");
+      toast("収穫！ "+Object.keys(got).map(id=>CROPS[id].emoji+"×"+got[id]).join(" ")+(gotGold?" 🥇金品質が出た！":gotSilver?" 🥈銀品質まじり":"")); }
   } else if(!p.watered){
     const offs=areaOffsets(S.upgrades.water); let cnt=0;
     offs.forEach(o=>{ const ni=o[0]===0&&o[1]===0?idx:neighborIdx(idx,o[0],o[1]); if(ni<0) return; const q=S.plots[ni];
-      if(q.crop && !q.watered){ q.watered=true; cnt++; refreshPlot(ni); } });
-    if(cnt){ S.quests.water=true; sfx("water"); toast("💧 水やりしたよ"); }
+      if(q.crop && !q.watered){ q.watered=true; cnt++; const pp=plotPos(ni); burst(pp.x,1.0,pp.z,0x6db3e8,6,1.5,1.4); refreshPlot(ni); } });
+    if(cnt){ S.quests.water=true; sfx("splash"); toast("💧 水やりしたよ"); }
     else toast("もう水は大丈夫そう");
   } else {
     const c=CROPS[p.crop]; const left=Math.ceil(c.days-p.growth);
@@ -938,18 +1094,20 @@ function doPlotLocal(idx,who){
 function doPaddyLocal(idx,who){
   const p=S.paddy[idx]; if(!p) return;
   if(!p.crop){
-    if(!CROPS[selSeed]||CROPS[selSeed].cat!=="rice"){ toast("🌾 田んぼには「稲・田んぼ」の作物（お米・レンコンなど）を植えてね。下のバーでカテゴリを切り替えられるよ"); sfx("error"); return; }
-    if(!cropUnlocked(selSeed)){ toast("その種はまだ解放されていないよ"); sfx("error"); return; }
+    if(!isPaddyCrop(CROPS[selSeed])){ toast("🌾 田んぼには「稲・田んぼ」の作物（お米・レンコンなど）を植えてね。下のバーでカテゴリを切り替えられるよ"); sfx("error"); return; }
+    if(!cropUnlocked(selSeed)){ toast(CROPS[selSeed].legend?("🌙 伝説の作物："+CROPS[selSeed].legend.desc):"その種はまだ解放されていないよ"); sfx("error"); return; }
     if((S.seeds[selSeed]||0)<=0){ toast(CROPS[selSeed].emoji+" "+CROPS[selSeed].name+"の種（苗）がないよ。種屋で買ってね"); sfx("error"); return; }
     S.seeds[selSeed]--; p.crop=selSeed; p.growth=0; p.watered=true;
     S.quests.plant=true; sfx("plant");
+    const pp0=paddyPos(idx); burst(pp0.x,0.5,pp0.z,0x7fb8d8,6,1.4,1.8); burst(pp0.x,0.6,pp0.z,0x7ec850,4,1.2,2.0);
     const season=seasonOf(S.day);
     if(!CROPS[selSeed].seasons.includes(season)) toast("季節外れ…育ちがゆっくりになるよ 🍂");
     else toast(CROPS[selSeed].emoji+" "+CROPS[selSeed].name+"を田植えしたよ 🌾");
   } else if(p.growth>=CROPS[p.crop].days){
-    const id=p.crop; S.inventory[id]=(S.inventory[id]||0)+1; S.totalHarvest++;
-    p.crop=null; p.growth=0; S.quests.harvest=true; sfx("harvest");
-    toast("収穫！ "+CROPS[id].emoji+" "+CROPS[id].name+" ×1");
+    const id=p.crop; const ql=rollQuality(id); addHarvest(id,ql);
+    const pp=paddyPos(idx); burst(pp.x,0.9,pp.z,CROPS[id].color,7,1.8,2.6); if(ql==="g") burst(pp.x,1.35,pp.z,0xffd94a,7,1.5,2.6);
+    p.crop=null; p.growth=0; S.quests.harvest=true; sfx(ql==="g"?"gold":"harvest");
+    toast("収穫！ "+CROPS[id].emoji+" "+CROPS[id].name+" ×1"+(ql==="g"?" 🥇金品質！":ql==="s"?" 🥈銀品質！":""));
   } else {
     const c=CROPS[p.crop]; const left=Math.ceil(c.days-p.growth);
     toast(c.emoji+" "+c.name+"：田んぼは水やり不要。あと約"+left+"日で収穫できそう 🌾");
@@ -994,7 +1152,7 @@ function updateContext(){
     } else if(ctx.kind==="paddy"){
       const p=S.paddy[ctx.idx]; hint="🌾 田んぼ";
       let label;
-      if(!p.crop) label="🌾 "+(CROPS[selSeed]&&CROPS[selSeed].cat==="rice"?CROPS[selSeed].emoji+CROPS[selSeed].name+"を":"田んぼ作物を")+"田植えする";
+      if(!p.crop) label="🌾 "+(isPaddyCrop(CROPS[selSeed])?CROPS[selSeed].emoji+CROPS[selSeed].name+"を":"田んぼ作物を")+"田植えする";
       else if(p.growth>=CROPS[p.crop].days) label="🌾 "+CROPS[p.crop].name+"を収穫！";
       else label="🌾 育ち中…（あと約"+Math.max(1,Math.ceil(CROPS[p.crop].days-p.growth))+"日）";
       btns=[{label:label,cls:"",fn:()=>plotAction(ctx.idx,true)}];
@@ -1034,7 +1192,22 @@ function rollWeather(){
 }
 function rollPrices(){
   S.prices={}; CROP_IDS.forEach(id=>{ S.prices[id]=Math.max(5,Math.round(CROPS[id].base*(0.7+Math.random()*0.7))); });
-  const sp=CROP_IDS[Math.floor(Math.random()*CROP_IDS.length)]; S.special=sp; S.prices[sp]=Math.round(S.prices[sp]*1.8);
+  const sp=BASE50[Math.floor(Math.random()*BASE50.length)]; S.special=sp; S.prices[sp]=Math.round(S.prices[sp]*1.8);
+}
+/* ---------- 工場からの注文（日替わり・期限つき） ---------- */
+function rollOrders(){
+  if(!Array.isArray(S.orders)) S.orders=[];
+  const expired=S.orders.filter(o=>S.day>o.deadline);
+  if(expired.length) setTimeout(()=>toast("📋 期限切れの注文が "+expired.length+" 件あったよ…次は間に合わせよう"),2600);
+  S.orders=S.orders.filter(o=>S.day<=o.deadline);
+  const unlocked=CROP_IDS.filter(id=>cropUnlocked(id));
+  let guard=0;
+  while(S.orders.length<2&&guard++<12){
+    const dest=DESTS[Math.floor(Math.random()*DESTS.length)];
+    const crop=unlocked[Math.floor(Math.random()*unlocked.length)];
+    if(S.orders.some(o=>o.dest===dest.id&&o.crop===crop)) continue;
+    S.orders.push({dest:dest.id,crop:crop,n:3+Math.floor(Math.random()*6),done:0,deadline:S.day+2+Math.floor(Math.random()*2)});
+  }
 }
 function applyMorning(){
   if(S.weather==="rain"){ S.plots.forEach(p=>{ if(p.crop) p.watered=true; }); }
@@ -1047,15 +1220,18 @@ function advanceDay(){
     p.watered=false; });
   S.paddy.forEach(p=>{ if(!p.crop) return; const c=CROPS[p.crop];
     p.growth=Math.min(c.days, p.growth + (c.seasons.includes(seasonOf(S.day))?1:0.5)); p.watered=true; });
-  S.day++; S.weather=rollWeather(); rollPrices(); S.dayTime=0.04; applyMorning();
-  refreshAllPlots(); afterChange(); showDayBanner();
+  S.day++; S.weather=rollWeather(); rollPrices(); rollOrders(); S.dayTime=0.04; applyMorning();
+  const earnedYesterday=S.dayEarned||0; S.dayEarned=0;
+  refreshAllPlots(); afterChange(); showDayBanner(earnedYesterday);
 }
-function showDayBanner(){
+function showDayBanner(earnedYesterday){
   const w=WEATHERS.find(x=>x.id===S.weather);
   document.getElementById("dayBannerBig").textContent="☀️ "+S.day+"日目";
-  document.getElementById("dayBannerSub").textContent=seasonOf(S.day)+"の月 ・ "+w.emoji+" "+w.name+" ・ 特売は "+CROPS[S.special].emoji+CROPS[S.special].name+"！";
+  document.getElementById("dayBannerSub").textContent=seasonOf(S.day)+"の月 ・ "+w.emoji+" "+w.name+" ・ 特売は "+CROPS[S.special].emoji+CROPS[S.special].name+"！"+
+    (earnedYesterday>0?"\n昨日の売上 ¥"+fmt(earnedYesterday)+" おつかれさま🌙":"")+
+    (S.orders&&S.orders.length?"\n📋 工場の注文 "+S.orders.length+" 件うけているよ（相場ボードで確認）":"");
   const b=document.getElementById("dayBanner"); b.style.display="flex";
-  setTimeout(()=>{ b.style.display="none"; },2100);
+  setTimeout(()=>{ b.style.display="none"; },2600);
 }
 function sleepNow(){
   if(net.role==="guest"){ netSend({t:"act",act:{kind:"sleep"}}); toast("ホストに「おやすみ」を伝えたよ"); return; }
@@ -1067,42 +1243,113 @@ function loadTruck(){
   if(net.role==="guest"){ netSend({t:"act",act:{kind:"load"}}); return; }
   let space=truckCap()-invTotal(S.truckLoad); if(space<=0){ toast("トラックはいっぱいだよ"); sfx("error"); return; }
   let moved=0;
-  for(const id of CROP_IDS){ const have=S.inventory[id]||0; if(!have) continue; const mv=Math.min(have,space);
-    if(mv>0){ S.inventory[id]-=mv; if(S.inventory[id]<=0) delete S.inventory[id]; S.truckLoad[id]=(S.truckLoad[id]||0)+mv; space-=mv; moved+=mv; if(space<=0) break; } }
+  for(const id of CROP_IDS){ const inv=S.inventory[id]; if(!inv) continue;
+    const tl=S.truckLoad[id]||(S.truckLoad[id]=qObj());
+    for(const q of ["n","s","g"]){ if(space<=0) break; const mv=Math.min(inv[q]||0,space);
+      if(mv>0){ inv[q]-=mv; tl[q]=(tl[q]||0)+mv; space-=mv; moved+=mv; } }
+    if(cntOf(inv)<=0) delete S.inventory[id];
+    if(space<=0) break; }
   if(moved){ S.quests.load=true; sfx("buy"); toast("🚚 トラックに "+moved+" 個積んだよ"); }
   else toast("倉庫に積むものがないよ");
   refreshTruckCargo(farmTruck); if(drive.truck) refreshTruckCargo(drive.truck); afterChange();
 }
 function unloadTruck(){
   if(net.role==="guest"){ netSend({t:"act",act:{kind:"unload"}}); return; }
-  let moved=0; for(const id in S.truckLoad){ S.inventory[id]=(S.inventory[id]||0)+S.truckLoad[id]; moved+=S.truckLoad[id]; }
+  let moved=0; for(const id in S.truckLoad){ const tl=S.truckLoad[id]; const inv=S.inventory[id]||(S.inventory[id]=qObj());
+    ["n","s","g"].forEach(q=>{ inv[q]=(inv[q]||0)+(tl[q]||0); }); moved+=cntOf(tl); }
   S.truckLoad={}; if(moved) toast("📦 "+moved+" 個を倉庫に戻したよ");
   refreshTruckCargo(farmTruck); if(drive.truck) refreshTruckCargo(drive.truck); afterChange();
 }
+function unitPrice(dest,id){ return Math.round((S.prices[id]||CROPS[id].base)*destMult(dest,id)*(1+0.03*trustLv(dest.id))*(1+0.02*masteryLv(id))); }
 function estimateLoad(dest){
   let gross=0; const lines=[];
-  for(const id in S.truckLoad){ const unit=Math.round((S.prices[id]||CROPS[id].base)*destMult(dest,id)); const yen=unit*S.truckLoad[id];
-    gross+=yen; lines.push({id:id,n:S.truckLoad[id],unit:unit,mult:destMult(dest,id),yen:yen}); }
+  for(const id in S.truckLoad){ const q=S.truckLoad[id]; const unit=unitPrice(dest,id);
+    const yen=unit*(q.n||0)+Math.round(unit*1.5)*(q.s||0)+Math.round(unit*2.5)*(q.g||0);
+    gross+=yen; lines.push({id:id,n:cntOf(q),q:{n:q.n||0,s:q.s||0,g:q.g||0},unit:unit,mult:destMult(dest,id),yen:yen}); }
   return {gross:gross,lines:lines,fuel:fuelCostFor(dest.dist)};
 }
 function sellTruckLoad(destId,isNight){
   const dest=destById(destId);
   const est=estimateLoad(dest);
   let bonus=0; if(isNight&&est.gross>0){ bonus=Math.floor(est.gross*0.10); }
-  const fuel=Math.min(est.gross+bonus, est.fuel);
-  const total=est.gross+bonus-fuel;
-  S.money+=total; S.totalEarned+=Math.max(0,total); S.truckLoad={}; S.totalTrips++; S.quests.sell=true;
+  /* 工場の注文：この出荷先への注文を満たすとボーナス＆信頼度アップ */
+  let orderBonus=0; const doneOrders=[];
+  if(Array.isArray(S.orders)){
+    est.lines.forEach(l=>{
+      const o=S.orders.find(x=>x.dest===dest.id&&x.crop===l.id&&x.done<x.n);
+      if(o){ const fulfill=Math.min(o.n-o.done,l.n);
+        if(fulfill>0){ o.done+=fulfill; orderBonus+=Math.round(l.yen*(fulfill/l.n)*0.35);
+          if(o.done>=o.n){ doneOrders.push(o); S.trust[dest.id]=(S.trust[dest.id]||0)+2; S.ordersDone=(S.ordersDone||0)+1; }
+          else S.trust[dest.id]=(S.trust[dest.id]||0)+1; } }
+    });
+    if(doneOrders.length) S.orders=S.orders.filter(o=>o.done<o.n);
+  }
+  const fuel=Math.min(est.gross+bonus+orderBonus, est.fuel);
+  const total=est.gross+bonus+orderBonus-fuel;
+  S.money+=total; S.totalEarned+=Math.max(0,total); S.dayEarned=(S.dayEarned||0)+Math.max(0,total);
+  S.truckLoad={}; S.totalTrips++; S.quests.sell=true;
   refreshTruckCargo(farmTruck); if(drive.truck) refreshTruckCargo(drive.truck);
-  afterChange(); return {total:total,bonus:bonus,fuel:fuel,gross:est.gross,lines:est.lines,dest:dest};
+  afterChange(); return {total:total,bonus:bonus,orderBonus:orderBonus,doneOrders:doneOrders,fuel:fuel,gross:est.gross,lines:est.lines,dest:dest};
+}
+
+/* ---------- 実績・称号・図鑑報酬 ---------- */
+const ACHS=[
+  {id:"harv1",   icon:"🌱", name:"はじめての収穫",   check:()=>S.totalHarvest>=1},
+  {id:"harv100", icon:"🌾", name:"収穫100個",        check:()=>S.totalHarvest>=100},
+  {id:"harv1000",icon:"🎑", name:"収穫1000個",       check:()=>S.totalHarvest>=1000},
+  {id:"earn100k",icon:"💴", name:"累計売上10万円",   check:()=>S.totalEarned>=100000},
+  {id:"earn1m",  icon:"💰", name:"累計売上100万円",  check:()=>S.totalEarned>=1000000},
+  {id:"earn6m",  icon:"👑", name:"累計売上600万円",  check:()=>S.totalEarned>=6000000},
+  {id:"debtfree",icon:"🎉", name:"借金完済！",       check:()=>S.debt<=0},
+  {id:"trip10",  icon:"🚚", name:"出荷10回",         check:()=>S.totalTrips>=10},
+  {id:"trip50",  icon:"🛣️", name:"出荷50回",         check:()=>S.totalTrips>=50},
+  {id:"drive5k", icon:"🌙", name:"走行5km",          check:()=>(S.driveMeters||0)>=5000},
+  {id:"drive30k",icon:"✨", name:"走行30km",         check:()=>(S.driveMeters||0)>=30000},
+  {id:"gold10",  icon:"🥇", name:"金品質10個",       check:()=>(S.goldCount||0)>=10},
+  {id:"gold100", icon:"🏆", name:"金品質100個",      check:()=>(S.goldCount||0)>=100},
+  {id:"mast3",   icon:"⭐", name:"マスタリーLv3達成", check:()=>CROP_IDS.some(id=>masteryLv(id)>=3)},
+  {id:"mast4",   icon:"🌟", name:"マスタリーLv4（匠）",check:()=>CROP_IDS.some(id=>masteryLv(id)>=4)},
+  {id:"trust3",  icon:"♥",  name:"工場と信頼Lv3",    check:()=>DESTS.some(d=>trustLv(d.id)>=3)},
+  {id:"order10", icon:"📋", name:"注文10件達成",     check:()=>(S.ordersDone||0)>=10},
+  {id:"zuk25",   icon:"📖", name:"図鑑25種",         check:()=>zukanCount()>=25},
+  {id:"zuk50",   icon:"📚", name:"図鑑コンプリート", check:()=>zukanCount()>=50},
+  {id:"zukgold", icon:"🥇", name:"金図鑑25種",       check:()=>zukanGoldCount()>=25},
+  {id:"legend1", icon:"🌕", name:"伝説の作物を収穫", check:()=>CROP_IDS.some(id=>CROPS[id].legend&&S.zukan[id]&&S.zukan[id].h>0)},
+  {id:"region1", icon:"🏯", name:"地域いちばんの農場",check:()=>farmScore()>=300},
+];
+const TITLES=[
+  {id:"",        name:"（称号なし）",        cond:()=>true},
+  {id:"debtfree",name:"自由な農家",          cond:()=>!!S.ach.debtfree},
+  {id:"earn1m",  name:"町の人気者",          cond:()=>!!S.ach.earn1m},
+  {id:"zuk50",   name:"作物博士",            cond:()=>!!S.ach.zuk50},
+  {id:"gold100", name:"黄金の手",            cond:()=>!!S.ach.gold100},
+  {id:"drive30k",name:"月夜の走り屋",        cond:()=>!!S.ach.drive30k},
+  {id:"order10", name:"工場の信頼者",        cond:()=>!!S.ach.order10},
+  {id:"mast4",   name:"匠",                  cond:()=>!!S.ach.mast4},
+  {id:"region1", name:"地域いちばんの農家",  cond:()=>!!S.ach.region1},
+];
+const ZUKAN_REWARDS=[[13,"図鑑13種（25%）",30000],[25,"図鑑25種（50%）",80000],[38,"図鑑38種（75%）",200000],[50,"図鑑コンプリート！",500000]];
+function checkAchievements(silent){
+  if(net.role==="guest") return;
+  ACHS.forEach(a=>{ if(!S.ach[a.id]&&a.check()){ S.ach[a.id]=true;
+    if(!silent){ sfx("fanfare"); toast("🏅 実績解除！ "+a.icon+" "+a.name,3200); } } });
+  ZUKAN_REWARDS.forEach(([n,label,yen])=>{ const key="z"+n;
+    if(!S.zukanClaimed[key]&&zukanCount()>=n){ S.zukanClaimed[key]=true; S.money+=yen;
+      if(!silent){ sfx("coin"); setTimeout(()=>toast("📖 "+label+" ごほうび ¥"+fmt(yen)+" ゲット！",3400),400); } } });
 }
 
 /* ---------- HUD・パネル描画 ---------- */
 const $=id=>document.getElementById(id);
+let lastRankName="";
 function refreshHUD(){
   $("hudMoney").textContent=fmt(S.money);
   $("hudDay").textContent=S.day+"日目"; $("hudSeason").textContent=seasonOf(S.day)+"の月";
   const w=WEATHERS.find(x=>x.id===S.weather); $("hudWeather").textContent=w.emoji+" "+w.name;
-  $("hudRank").textContent=rankName(); $("hudDebt").textContent=fmt(S.debt);
+  const titleObj=TITLES.find(t=>t.id===S.title);
+  $("hudRank").textContent=rankName()+(titleObj&&titleObj.id?" ・ "+titleObj.name:""); $("hudDebt").textContent=fmt(S.debt);
+  const rk=rankName();
+  if(started&&lastRankName&&rk!==lastRankName){ sfx("fanfare"); toast("🎉 ランクアップ！ 「"+rk+"」になったよ！",3600); if(avatar) burst(avatar.position.x,1.8,avatar.position.z,0xffd66e,16,2.6,3.4); }
+  lastRankName=rk;
   const q=S.quests; const items=[
     ["plant","🌱 種を植えよう"],["water","💧 水をやろう"],["harvest","🌾 収穫しよう"],
     ["load","🚚 トラックに積もう"],["sell","🌙 出荷ドライブで売ろう"],["repay","🎯 借金を返そう"]];
@@ -1110,22 +1357,34 @@ function refreshHUD(){
   $("questList").innerHTML=items.map(([k,label])=>{
     const done=q[k]; const cls=done?"done":(firstOpen?"now":""); if(!done) firstOpen=false;
     return "<li class='"+cls+"'>"+(done?"✅ ":"▸ ")+label+"</li>"; }).join("");
+  if(items.every(([k])=>q[k])){
+    const zc=zukanCount(); const nextRank=RANKS.find(([t])=>S.totalEarned<t);
+    const dyn=[];
+    if(S.orders&&S.orders.length) dyn.push("📋 注文："+S.orders.map(o=>CROPS[o.crop].emoji+"×"+(o.n-o.done)+"→"+destById(o.dest).emoji+"（"+Math.max(0,o.deadline-S.day+1)+"日）").join(" ／ "));
+    dyn.push("📖 図鑑 "+zc+"/50種"+(zc<50?"：コンプリートを目指そう":" 🎉コンプリート！"));
+    if(S.debt>0) dyn.push("🎯 借金完済まで あと ¥"+fmt(S.debt));
+    else if(nextRank) dyn.push("🏆 次のランク「"+nextRank[1]+"」まで あと ¥"+fmt(nextRank[0]-S.totalEarned));
+    else dyn.push("🏯 "+farmStage()+"（農場スコア "+farmScore()+" / 300）");
+    $("questList").innerHTML=dyn.map(t=>"<li class='now'>▸ "+t+"</li>").join("");
+  }
+  refreshFarmProps();
 }
 function renderInvBar(){
-  const inv=CROP_IDS.filter(id=>S.inventory[id]).map(id=>CROPS[id].emoji+"×"+S.inventory[id]).join(" ");
-  const trk=CROP_IDS.filter(id=>S.truckLoad[id]).map(id=>CROPS[id].emoji+"×"+S.truckLoad[id]).join(" ");
+  const qmark=o=>{ const q=o||{}; return (q.g?" 🥇"+q.g:"")+(q.s?" 🥈"+q.s:""); };
+  const inv=CROP_IDS.filter(id=>cntOf(S.inventory[id])>0).map(id=>CROPS[id].emoji+"×"+cntOf(S.inventory[id])+qmark(S.inventory[id])).join(" ");
+  const trk=CROP_IDS.filter(id=>cntOf(S.truckLoad[id])>0).map(id=>CROPS[id].emoji+"×"+cntOf(S.truckLoad[id])).join(" ");
   $("invBar").innerHTML="<span>📦 倉庫："+(inv||"からっぽ")+"</span><span>🚚 トラック："+invTotal(S.truckLoad)+"/"+truckCap()+"個 "+(trk||"")+"</span><span>🌱 種は下のバーで選択中："+(CROPS[selSeed]?CROPS[selSeed].emoji+CROPS[selSeed].name:"")+"</span>";
 }
 function renderSeedBar(){
   const bar=$("seedBar"); bar.innerHTML="";
   document.querySelectorAll("#seedCatBar .cat-tab").forEach(t=>t.classList.toggle("sel",t.dataset.cat===seedCat));
-  const ids=CROP_IDS.filter(id=>cropUnlocked(id)&&(seedCat==="all"||CROPS[id].cat===seedCat));
+  const ids=CROP_IDS.filter(id=> seedCat==="legend" ? !!CROPS[id].legend : (cropUnlocked(id)&&(seedCat==="all"||CROPS[id].cat===seedCat)) );
   if(!ids.length){ bar.innerHTML="<span style='font-weight:700;color:var(--ink2);font-size:13px;padding:8px 4px;'>このカテゴリの種はまだないよ</span>"; return; }
   ids.forEach(id=>{
-    const c=CROPS[id]; const cnt=S.seeds[id]||0;
-    const b=document.createElement("button"); b.className="seed-chip"+(selSeed===id?" sel":"")+(cnt<=0?" empty":"");
-    b.innerHTML=c.emoji+" "+c.name+" <span class='cnt'>種×"+cnt+"</span>";
-    b.onclick=()=>{ selSeed=id; renderSeedBar(); renderInvBar(); sfx("pop"); };
+    const c=CROPS[id]; const cnt=S.seeds[id]||0; const locked=!cropUnlocked(id);
+    const b=document.createElement("button"); b.className="seed-chip"+(selSeed===id?" sel":"")+((cnt<=0||locked)?" empty":"");
+    b.innerHTML=(locked?"🔒 ":c.emoji+" ")+c.name+" <span class='cnt'>"+(locked?"条件あり":"種×"+cnt)+"</span>";
+    b.onclick=()=>{ if(locked){ toast("🌙 伝説の作物「"+c.name+"」："+(c.legend?c.legend.desc:"")); sfx("error"); return; } selSeed=id; renderSeedBar(); renderInvBar(); sfx("pop"); };
     bar.appendChild(b);
   });
 }
@@ -1137,7 +1396,7 @@ function renderShop(){
     CROP_IDS.filter(id=>CROPS[id].cat===cat).forEach(id=>{
       const c=CROPS[id]; const row=document.createElement("div"); row.className="row-card";
       if(!cropUnlocked(id)){
-        row.innerHTML="<div style='font-size:26px'>🔒</div><div class='grow'><div class='nm'>"+c.emoji+" "+c.name+"</div><div class='ds'>アップグレードで種を解放すると買えるよ</div></div>";
+        row.innerHTML="<div style='font-size:26px'>🔒</div><div class='grow'><div class='nm'>"+c.emoji+" "+c.name+"</div><div class='ds'>"+(c.legend?("🌙 伝説の作物："+c.legend.desc):"アップグレードで種を解放すると買えるよ")+"</div></div>";
       } else {
         const seasonOk=c.seasons.includes(seasonOf(S.day));
         row.innerHTML="<div style='font-size:26px'>"+c.emoji+"</div><div class='grow'><div class='nm'>"+c.name+" <span class='tag'>"+c.days+"日</span> "+(seasonOk?"<span class='tag'>今の季節◎</span>":"<span class='tag hot'>季節は "+c.seasons.join("・")+"</span>")+"</div>"+
@@ -1157,13 +1416,23 @@ function buySeed(id,n){
 }
 function renderMarket(){
   const el=$("marketBody");
-  let h="<p style='margin:0 0 8px;color:var(--ink2);font-weight:700;font-size:13px;'>今日の相場（毎日変わるよ）。特売は通常の約1.8倍！工場へ持って行くと、工場ごとの倍率がこの相場にかかるよ。夜の出荷は月夜ボーナス+10%。</p>";
+  let h="";
+  if(S.orders&&S.orders.length){
+    h+="<div class='sec-head'>📋 工場からの注文（期限つき）</div>";
+    S.orders.forEach(o=>{ const d=destById(o.dest); const c=CROPS[o.crop];
+      h+="<div class='row-card'><div style='font-size:26px'>"+d.emoji+"</div><div class='grow'><div class='nm'>"+d.name+" へ "+c.emoji+" "+c.name+" ×"+o.n+"</div>"+
+      "<div class='ds'>進み具合 "+o.done+"/"+o.n+" 個 ・ 期限は "+o.deadline+"日目まで（あと "+Math.max(0,o.deadline-S.day+1)+" 日）・ 届けると売値の約35%がボーナス＆信頼度♥アップ</div></div></div>"; });
+  } else h+="<div class='row-card'><div class='grow'><div class='nm'>📋 今日の注文はまだないよ</div><div class='ds'>注文は毎朝届くよ。寝て次の日に進むと新しい注文が来るかも。</div></div></div>";
+  h+="<div class='sec-head'>♥ 工場との信頼度（高いほど買取アップ）</div><p style='margin:0 0 8px;color:var(--ink2);font-weight:700;font-size:13px;'>"+
+    DESTS.map(d=>" "+d.emoji+" Lv"+trustLv(d.id)).join(" ／ ")+"</p>";
+  h+="<div class='sec-head'>📊 今日の相場</div>";
+  h+="<p style='margin:0 0 8px;color:var(--ink2);font-weight:700;font-size:13px;'>今日の相場（毎日変わるよ）。特売は通常の約1.8倍！工場へ持って行くと、工場ごとの倍率と信頼度ボーナスがこの相場にかかるよ。品質は 銀🥈×1.5 ／ 金🥇×2.5。夜の出荷は月夜ボーナス+10%。</p>";
   h+="<table class='prices'><tr><th>作物</th><th class='r'>今日の相場</th><th class='r'>倉庫</th><th class='r'>トラック</th></tr>";
   CATS.forEach(([cat,label])=>{
     h+="<tr><td colspan='4' style='font-weight:800;color:#7a5a2e;background:#fdf3da;'>"+label+"</td></tr>";
     CROP_IDS.filter(id=>CROPS[id].cat===cat&&cropUnlocked(id)).forEach(id=>{ const c=CROPS[id]; const p=S.prices[id]||c.base;
       const cls=p>=c.base?"price-up":"price-dn"; const arrow=p>=c.base?"▲":"▼";
-      h+="<tr><td>"+c.emoji+" "+c.name+(S.special===id?" <span class='tag hot'>🔥特売</span>":"")+"</td><td class='r "+cls+"'>¥"+fmt(p)+" "+arrow+"</td><td class='r'>"+(S.inventory[id]||0)+"</td><td class='r'>"+(S.truckLoad[id]||0)+"</td></tr>"; });
+      h+="<tr><td>"+c.emoji+" "+c.name+(S.special===id?" <span class='tag hot'>🔥特売</span>":"")+"</td><td class='r "+cls+"'>¥"+fmt(p)+" "+arrow+"</td><td class='r'>"+cntOf(S.inventory[id])+"</td><td class='r'>"+cntOf(S.truckLoad[id])+"</td></tr>"; });
   });
   h+="</table><p style='margin:10px 0 0;color:var(--ink2);font-weight:700;font-size:13px;'>積む・おろす・出荷ドライブは、トラックに近づくとボタンが出るよ。</p>";
   el.innerHTML=h;
@@ -1175,9 +1444,11 @@ function renderDest(){
   }
   DESTS.forEach(d=>{
     const est=estimateLoad(d);
+    const ord=(S.orders||[]).filter(o=>o.dest===d.id);
     const row=document.createElement("div"); row.className="row-card";
-    row.innerHTML="<div style='font-size:28px'>"+d.emoji+"</div><div class='grow'><div class='nm'>"+d.name+" <span class='tag'>"+d.dist+"m</span></div>"+
+    row.innerHTML="<div style='font-size:28px'>"+d.emoji+"</div><div class='grow'><div class='nm'>"+d.name+" <span class='tag'>"+d.dist+"m</span> <span class='tag'>♥信頼Lv "+trustLv(d.id)+"</span>"+(ord.length?" <span class='tag hot'>📋注文あり</span>":"")+"</div>"+
       "<div class='ds'>"+d.desc+"</div>"+
+      (ord.length?"<div class='ds' style='color:#3d8b4f;font-weight:800;'>📋 注文："+ord.map(o=>CROPS[o.crop].emoji+CROPS[o.crop].name+" ×"+(o.n-o.done)+"（あと"+Math.max(0,o.deadline-S.day+1)+"日）").join("、")+"</div>":"")+
       "<div class='ds'>見込み売上 ¥"+fmt(est.gross)+" − ガソリン代 ¥"+fmt(est.fuel)+" ＝ <b>約 ¥"+fmt(Math.max(0,est.gross-est.fuel))+"</b>（夜は+10%）</div></div>"+
       "<button class='buy-btn'>🚚 ここへ出荷</button>";
     row.querySelector(".buy-btn").onclick=()=>{ closeModals(); startDrive(d.id); };
@@ -1187,18 +1458,47 @@ function renderDest(){
 function openDestModal(){ renderDest(); openModal("destModal"); }
 function renderZukan(){
   const el=$("zukanBody"); el.innerHTML="";
+  const zc=zukanCount(), zg=zukanGoldCount();
+  const summary=document.createElement("div"); summary.className="row-card"; summary.style.borderColor="#bfe3ae"; summary.style.background="#f2faea";
+  summary.innerHTML="<div style='font-size:26px'>📖</div><div class='grow'><div class='nm'>図鑑コンプリート "+zc+" / 50種（"+Math.round(zc/50*100)+"%）・ 金図鑑 "+zg+" 種</div>"+
+    "<div class='ds'>節目ごほうび：13種 ¥30,000 ／ 25種 ¥80,000 ／ 38種 ¥200,000 ／ 50種 ¥500,000（達成すると自動でもらえるよ）</div></div>";
+  el.appendChild(summary);
   CATS.forEach(([cat,label])=>{
     const head=document.createElement("div"); head.className="sec-head"; head.textContent=label+"（"+CROP_IDS.filter(id=>CROPS[id].cat===cat).length+"種）";
     el.appendChild(head);
     CROP_IDS.filter(id=>CROPS[id].cat===cat).forEach(id=>{
       const c=CROPS[id]; const locked=!cropUnlocked(id); const bd=bestDestFor(id);
+      const z=S.zukan[id]||{h:0,g:0}; const ml=masteryLv(id);
       const row=document.createElement("div"); row.className="row-card";
-      row.innerHTML="<div style='font-size:26px'>"+(locked?"🔒":c.emoji)+"</div><div class='grow'><div class='nm'>"+c.emoji+" "+c.name+"</div>"+
-        "<div class='ds'>種 ¥"+fmt(c.seed)+" ／ 買取めやす ¥"+fmt(c.base)+" ／ "+c.days+"日で収穫 ／ 季節："+c.seasons.join("・")+(cat==="rice"?" ／ 田んぼ専用":"")+"</div>"+
-        "<div class='ds'>おすすめ出荷先："+bd.emoji+" "+bd.name+"（×"+destMult(bd,id).toFixed(2)+"）"+(locked?" ／ アップグレードで解放":"")+"</div></div>";
+      row.innerHTML="<div style='font-size:26px'>"+(locked?"🔒":c.emoji)+"</div><div class='grow'><div class='nm'>"+c.emoji+" "+c.name+
+        (z.h>0?" <span class='tag'>✅ 収穫ずみ</span>":"")+(z.g>0?" <span class='tag hot'>🥇 金コンプ</span>":"")+(ml>0?" <span class='tag'>⭐マスタリーLv"+ml+"</span>":"")+"</div>"+
+        "<div class='ds'>種 ¥"+fmt(c.seed)+" ／ 買取めやす ¥"+fmt(c.base)+" ／ "+c.days+"日で収穫 ／ 季節："+c.seasons.join("・")+(isPaddyCrop(c)?" ／ 田んぼ専用":"")+" ／ 累計収穫 "+z.h+"個</div>"+
+        "<div class='ds'>おすすめ出荷先："+bd.emoji+" "+bd.name+"（×"+destMult(bd,id).toFixed(2)+"）"+(locked?(c.legend?" ／ 🌙 解放条件："+c.legend.desc:" ／ アップグレードで解放"):"")+"</div></div>";
       el.appendChild(row);
     });
   });
+}
+function renderAchievements(){
+  const el=$("achBody"); if(!el) return;
+  const score=farmScore();
+  let h="<div class='row-card' style='border-color:#bfe3ae;background:#f2faea;'><div style='font-size:26px'>🏯</div><div class='grow'>"+
+    "<div class='nm'>"+farmStage()+"（農場スコア "+score+" / 300）</div>"+
+    "<div class='ds'>スコアは 累計売上・図鑑・工場の信頼度・マスタリー・注文達成 で伸びるよ。300で「地域いちばんの農場」！</div>"+
+    "<div style='background:#e6dcc2;border-radius:999px;height:12px;margin-top:6px;overflow:hidden;'><div style='background:var(--green);height:100%;width:"+Math.min(100,score/3)+"%'></div></div></div></div>";
+  h+="<div class='sec-head'>📊 記録</div><p style='margin:0 0 6px;color:var(--ink2);font-weight:700;font-size:13px;line-height:1.9;'>"+
+    "🌾 累計収穫 "+fmt(S.totalHarvest)+" 個 ／ 🥇 金品質 "+fmt(S.goldCount||0)+" 個<br>"+
+    "💴 累計売上 ¥"+fmt(S.totalEarned)+" ／ 🚚 出荷 "+S.totalTrips+" 回（月夜 "+(S.nightTrips||0)+" 回）<br>"+
+    "🛣️ 走行距離 "+((S.driveMeters||0)/1000).toFixed(1)+" km ／ 📋 注文達成 "+(S.ordersDone||0)+" 件<br>"+
+    "📖 図鑑 "+zukanCount()+"/50種（金 "+zukanGoldCount()+" 種）／ ⭐ マスタリー合計Lv "+masteryLvSum()+" ／ ♥ 信頼度合計Lv "+trustLvSum()+"</p>";
+  h+="<div class='sec-head'>🎖️ 称号（タップで付け替え）</div><div style='display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;'>";
+  TITLES.forEach(t=>{ const ok=t.cond(); const cur=S.title===t.id;
+    h+="<button class='buy-btn "+(cur?"":"ghost")+"' data-title='"+t.id+"' "+(ok?"":"disabled")+">"+(cur?"✔ ":"")+t.name+"</button>"; });
+  h+="</div>";
+  h+="<div class='sec-head'>🏅 実績（"+ACHS.filter(a=>S.ach[a.id]).length+" / "+ACHS.length+"）</div>";
+  ACHS.forEach(a=>{ const got=!!S.ach[a.id];
+    h+="<div class='row-card' style='"+(got?"":"opacity:.55")+"'><div style='font-size:24px'>"+(got?a.icon:"🔒")+"</div><div class='grow'><div class='nm'>"+a.name+"</div><div class='ds'>"+(got?"解除ずみ！":"まだ…がんばろう")+"</div></div></div>"; });
+  el.innerHTML=h;
+  el.querySelectorAll("[data-title]").forEach(b=>{ b.onclick=()=>{ S.title=b.dataset.title; sfx("pop"); toast("🎖️ 称号を「"+(TITLES.find(t=>t.id===S.title)||{}).name+"」にしたよ"); renderAchievements(); afterChange(); }; });
 }
 function renderUpgrades(){
   const dc=$("debtCard");
@@ -1229,7 +1529,8 @@ function applyUpgrade(key,announce){
   if(S.money<cost){ toast("お金が足りないよ 💦"); sfx("error"); return; }
   S.money-=cost; S.upgrades[key]=lv+1; sfx("buy");
   if(announce) toast(u.icon+" "+u.name+" を Lv"+(lv+1)+" にしたよ！");
-  if(key==="field"||key==="greenhouse"||key==="paddy"){ layoutFarm(); }
+  if(key==="field"||key==="greenhouse"||key==="paddy"||key==="expand"){ layoutFarm(); }
+  if(key==="vehicle"){ refreshTruckModels(); }
   if(key==="sprinkler"){ refreshSprinklers(); applyMorning(); refreshAllPlots(); }
   renderUpgrades(); afterChange();
 }
@@ -1257,6 +1558,9 @@ function buildDrive(){
   const road=new THREE.Mesh(new THREE.PlaneGeometry(9,1150), new THREE.MeshLambertMaterial({color:0x555064}));
   road.rotation.x=-Math.PI/2; road.position.set(0,0.02,-460); sc.add(road);
   for(let i=0;i<115;i++) box(0.35,0.03,3.2,0xfff6d8,0,0.05,10-i*8,sc);
+  // 砂利道の区間（ここでは振動が増える）
+  for(let gi=0;gi<7;gi++){ const gp=new THREE.Mesh(new THREE.PlaneGeometry(9,10), new THREE.MeshLambertMaterial({color:0x6e625a}));
+    gp.rotation.x=-Math.PI/2; gp.position.set(0,0.035,-60-gi*95); sc.add(gp); }
   // 田んぼ・木・山・街灯
   for(let i=0;i<40;i++){ const z=6-i*22;
     const p1=new THREE.Mesh(new THREE.PlaneGeometry(16,12), new THREE.MeshLambertMaterial({color:i%2?0x6f9e57:0x7fae63}));
@@ -1311,30 +1615,33 @@ function startDrive(destId){
   if(!drive.scene) buildDrive();
   const dest=destById(destId||"market");
   drive.destId=dest.id; drive.dist=dest.dist; setDestVisual(dest);
-  mode="drive"; drive.speed=0; drive.x=0; drive.z=6; drive.arrived=false;
-  refreshTruckCargo(drive.truck);
+  mode="drive"; drive.speed=0; drive.x=0; drive.z=6; drive.arrived=false; drive.latV=0;
+  refreshTruckCargo(drive.truck); engineStart();
   document.getElementById("driveUI").classList.add("on");
   $("toolbar").style.display="none"; $("hud").style.display="none"; $("quest").style.display="none"; $("sndBtn").style.display="none";
   $("stickWrap").style.display="none"; $("ctxWrap").style.display="none";
   toast(dest.emoji+" "+dest.name+" へ出発！ "+dest.dist+"m のドライブ。荷物が多いと重いよ");
 }
 function endDrive(){
-  mode="farm"; document.getElementById("driveUI").classList.remove("on");
+  mode="farm"; engineStop(); document.getElementById("driveUI").classList.remove("on");
   $("toolbar").style.display=""; $("hud").style.display=""; $("quest").style.display=""; $("sndBtn").style.display="";
   $("stickWrap").style.display=""; $("ctxWrap").style.display=""; ctxSig=""; layoutControls();
   document.getElementById("sellPanel").classList.remove("open");
 }
 function arriveMarket(){
-  drive.arrived=true; drive.speed=0;
+  drive.arrived=true; drive.speed=0; engineStop();
   const night=phaseInfo().night>0.6;
+  if(night) S.nightTrips=(S.nightTrips||0)+1;
   const loadSnap=JSON.parse(JSON.stringify(S.truckLoad));
   const res=sellTruckLoad(drive.destId,night);
   if(net.role==="guest") netSendCritical({t:"act",act:{kind:"sell",load:loadSnap,night:night,dest:drive.destId}});
-  sfx("coin");
+  sfx(res.doneOrders&&res.doneOrders.length?"fanfare":"coin");
+  if(avatar) burst(avatar.position.x,1.6,avatar.position.z,0xffd66e,10,2,3);
   const el=$("sellCard");
   let h="<div style='font-size:40px'>"+res.dest.emoji+"</div><h2 style='margin:4px 0;'>"+res.dest.name+"に到着！出荷完了</h2>";
   if(res.lines.length===0) h+="<p>荷物がなかった…</p>";
-  else { h+="<div style='text-align:left;margin:10px 0;'>"+res.lines.map(l=>"<div style='display:flex;justify-content:space-between;font-weight:700;padding:3px 0;border-bottom:1.5px dashed #eedcba;'><span>"+CROPS[l.id].emoji+" "+CROPS[l.id].name+" ×"+l.n+" <small style='color:var(--ink2);'>@¥"+fmt(l.unit)+(l.mult!==1?" ×"+l.mult.toFixed(2):"")+"</small></span><span>¥"+fmt(l.yen)+"</span></div>").join("")+"</div>";
+  else { h+="<div style='text-align:left;margin:10px 0;'>"+res.lines.map(l=>"<div style='display:flex;justify-content:space-between;font-weight:700;padding:3px 0;border-bottom:1.5px dashed #eedcba;'><span>"+CROPS[l.id].emoji+" "+CROPS[l.id].name+" ×"+l.n+(l.q.g?" <small>🥇×"+l.q.g+"</small>":"")+(l.q.s?" <small>🥈×"+l.q.s+"</small>":"")+" <small style='color:var(--ink2);'>@¥"+fmt(l.unit)+(l.mult!==1?" ×"+l.mult.toFixed(2):"")+"</small></span><span>¥"+fmt(l.yen)+"</span></div>").join("")+"</div>";
+    if(res.orderBonus>0) h+="<div style='font-weight:800;color:#3d8b4f;'>📋 注文ボーナス +¥"+fmt(res.orderBonus)+(res.doneOrders.length?"（注文達成！信頼度♥アップ）":"")+"</div>";
     if(res.bonus>0) h+="<div style='font-weight:800;color:#5a6da8;'>🌙 月夜ボーナス +¥"+fmt(res.bonus)+"</div>";
     if(res.fuel>0) h+="<div style='font-weight:800;color:#a35c3c;'>⛽ ガソリン代 −¥"+fmt(res.fuel)+"</div>";
     h+="<div class='total'>+¥"+fmt(res.total)+"</div><p style='color:var(--ink2);font-weight:700;'>所持金 ¥"+fmt(S.money)+" ／ 借金あと ¥"+fmt(S.debt)+"</p>"; }
@@ -1347,18 +1654,33 @@ function updateDrive(dt){
   const k=drive.keys; const loadRatio=invTotal(S.truckLoad)/truckCap();
   const top=26*truckSpeedMul()*(1-0.25*loadRatio);
   const accel=11*(1-0.45*loadRatio);
+  const dzTravel=-drive.z;
+  const onGravel=dzTravel>55&&((dzTravel-55)%95)<10;
   if(!drive.arrived){
     if(k.gas) drive.speed=Math.min(top,drive.speed+accel*dt);
     else if(k.brake) drive.speed=Math.max(0,drive.speed-22*dt);
     else drive.speed=Math.max(0,drive.speed-2.2*dt);
-    if(k.left) drive.x=Math.max(-3.4,drive.x-drive.speed*0.55*dt);
-    if(k.right) drive.x=Math.min(3.4,drive.x+drive.speed*0.55*dt);
+    /* ハンドルは慣性つき：切った分だけじわっと曲がり、車体も傾く */
+    const latTarget=(k.left?-1:0)+(k.right?1:0);
+    drive.latV=THREE.MathUtils.lerp(drive.latV||0,latTarget,1-Math.exp(-dt*6.5));
+    drive.x=Math.max(-3.4,Math.min(3.4,drive.x+drive.latV*Math.max(1.2,drive.speed)*0.62*dt));
     drive.z-=drive.speed*dt;
+    S.driveMeters=(S.driveMeters||0)+drive.speed*dt;
     if(drive.z<=-drive.dist+8) arriveMarket();
   }
-  drive.truck.position.set(drive.x,Math.sin(performance.now()*0.02)*0.012*drive.speed*0.1,drive.z);
-  drive.truck.rotation.z=THREE.MathUtils.lerp(drive.truck.rotation.z,(k.left?0.05:0)+(k.right?-0.05:0),0.2);
-  driveCam.position.set(drive.x*0.7,4.4,drive.z+9.5); driveCam.lookAt(drive.x*0.85,1.2,drive.z-12);
+  const spdRatio=top>0?drive.speed/top:0;
+  drive.truck.position.set(drive.x,Math.abs(Math.sin(performance.now()*0.02))*0.012*drive.speed*0.1*(onGravel?3.2:1),drive.z);
+  drive.truck.rotation.z=THREE.MathUtils.lerp(drive.truck.rotation.z,-(drive.latV||0)*0.07,0.15);
+  /* 路面の振動（砂利道では強く）と、加速で少し広がる視界 */
+  const shake=drive.speed>0.5?(onGravel?0.09:0.02)*spdRatio:0;
+  driveCam.position.set(drive.x*0.7+(Math.random()-0.5)*shake*0.7, 4.4+(Math.random()-0.5)*shake, drive.z+9.5);
+  driveCam.lookAt(drive.x*0.85,1.2,drive.z-12);
+  const targetFov=55+spdRatio*9;
+  if(Math.abs(driveCam.fov-targetFov)>0.15){ driveCam.fov+=(targetFov-driveCam.fov)*0.08; driveCam.updateProjectionMatrix(); }
+  /* エンジン音：回転数と音量が速度に連動 */
+  if(engOsc&&AC){ const c=AC.currentTime;
+    engOsc.frequency.setTargetAtTime(50+drive.speed*2.7+(k.gas?9:0),c,0.06);
+    if(engGain) engGain.gain.setTargetAtTime(muted?0:(0.010+spdRatio*0.022),c,0.09); }
   const remain=Math.max(0,Math.round(drive.z+drive.dist-8));
   const dn=destById(drive.destId);
   $("driveDist").textContent=drive.arrived?dn.name+"に到着！":dn.emoji+" "+dn.name+"まで "+remain+"m";
@@ -1424,6 +1746,7 @@ function animate(){
     // 風車の羽根と流れる雲
     if(windmillBlades) windmillBlades.rotation.z+=dt*0.9;
     cloudGroups.forEach((cl,i)=>{ cl.position.x+=dt*(0.35+(i%3)*0.12); if(cl.position.x>175) cl.position.x=-175; });
+    updateLife(dt);
     renderer.render(farmScene,farmCam);
   } else if(started && mode==="drive"){
     updateDrive(dt);
@@ -1431,6 +1754,48 @@ function animate(){
     renderer.render(drive.scene,driveCam);
   }
 }
+
+/* ---------- v5：世界の生活アニメーション＆環境音 ---------- */
+let ambT=0, bgmT=0;
+function updateLife(dt){
+  const now=performance.now(); const ph=phaseInfo();
+  if(npcVillager){
+    if(npcWait>0){ npcWait-=dt; npcVillager.position.y=0; }
+    else { const t=npcPath[npcWp]; const dx=t[0]-npcVillager.position.x, dz=t[1]-npcVillager.position.z; const d=Math.hypot(dx,dz);
+      if(d<0.25){ npcWp=(npcWp+1)%npcPath.length; npcWait=1.2+Math.random()*2.5; }
+      else { npcVillager.position.x+=dx/d*1.5*dt; npcVillager.position.z+=dz/d*1.5*dt;
+        npcVillager.rotation.y=angLerp(npcVillager.rotation.y,Math.atan2(dx,dz),0.12);
+        npcVillager.position.y=Math.abs(Math.sin(now*0.012))*0.05; } }
+  }
+  cows.forEach((c,i)=>{ if(c.userData.head) c.userData.head.rotation.x=Math.sin(now*0.0009+i*2)*0.28-0.1; });
+  chickens.forEach(c=>{ c.rotation.x=Math.max(0,Math.sin(now*0.004+c.userData.phase))*0.4; });
+  birds.forEach(b=>{ const u=b.userData; u.ang+=dt*u.sp*3;
+    b.position.set(Math.cos(u.ang)*u.r, u.h+Math.sin(now*0.001+u.ang*3)*0.8, -14+Math.sin(u.ang)*u.r*0.7);
+    b.rotation.y=-u.ang; const flap=Math.sin(now*0.02+u.ang*7)*0.55; u.w1.rotation.z=flap; u.w2.rotation.z=-flap; });
+  smokePuffs.forEach(m=>{ m.userData.ph+=dt*0.14; if(m.userData.ph>1) m.userData.ph-=1; const p=m.userData.ph;
+    m.position.set(-12.9+p*1.3, 5.3+p*3.4, -7.3-p*0.5); m.scale.setScalar(0.5+p*1.6); m.material.opacity=0.5*(1-p); });
+  laundryCloths.forEach((c,i)=>{ c.rotation.z=Math.sin(now*0.0022+i*1.7)*0.13; });
+  farmLampMats.forEach(m=>m.emissive.setHex(ph.night>0.5?0x997711:0x000000));
+  farmLampLights.forEach(l=>{ l.intensity=ph.night*1.3; });
+  updateParts(dt);
+  const popStep=g=>{ const cg=g.getObjectByName("crop"); if(cg&&cg.userData.born){ const f=Math.min(1,(now-cg.userData.born)/380);
+    cg.scale.setScalar(Math.min(1.12, 0.3+0.7*(1-Math.pow(1-f,3))+(f<1?Math.sin(f*Math.PI)*0.12:0))); } };
+  plotGroups.forEach(popStep); paddyGroups.forEach(popStep);
+  if(!muted&&started){ ambT-=dt; bgmT-=dt;
+    if(ambT<=0){ ambT=1.6+Math.random()*3.2; if(ph.night>=1) sfx("cricket"); else if(ph.night<0.4&&Math.random()<0.75) sfx("chirp"); }
+    if(bgmT<=0){ bgmT=8.5;
+      if(ph.night>=1){ [[392,0],[494,0.7],[587,1.4],[494,2.1],[440,2.8],[392,3.5]].forEach(n2=>tone(n2[0],n2[1],1.2,"sine",0.033)); }
+      else { [[523,0],[659,0.55],[784,1.1],[659,1.65],[587,2.2],[523,2.85],[440,3.4],[523,4.0]].forEach(n2=>tone(n2[0],n2[1],0.9,"triangle",0.03)); } }
+  }
+}
+/* ---------- エンジン音（WebAudio合成） ---------- */
+let engOsc=null, engGain=null;
+function engineStart(){ if(engOsc) return; const c=ac(); if(!c) return;
+  try{ engOsc=c.createOscillator(); engGain=c.createGain(); engOsc.type="sawtooth"; engOsc.frequency.value=52; engGain.gain.value=0;
+    const f=c.createBiquadFilter(); f.type="lowpass"; f.frequency.value=300;
+    engOsc.connect(f); f.connect(engGain); engGain.connect(c.destination); engOsc.start(); }catch(e){}
+}
+function engineStop(){ if(engGain&&AC){ try{ engGain.gain.setTargetAtTime(0,AC.currentTime,0.08); }catch(e){} } }
 
 /* ---------- 入力 ---------- */
 function layoutControls(){
@@ -1564,9 +1929,11 @@ function netOnData(d,conn){
   if(d.t==="state"&&net.role==="guest"){
     const keepTime=S.dayTime; S=Object.assign(freshState(),d.state); S.dayTime=(d.state.dayTime!==undefined?d.state.dayTime:keepTime);
     layoutFarm(); refreshAllPlots(); refreshHUD(); renderSeedBar(); renderInvBar(); updateSky();
+    if((S.upgrades.vehicle||0)!==lastVehicleLv) refreshTruckModels();
     if(document.getElementById("shopModal").classList.contains("open")) renderShop();
     if(document.getElementById("marketModal").classList.contains("open")) renderMarket();
     if(document.getElementById("upgradeModal").classList.contains("open")) renderUpgrades();
+    if(document.getElementById("achModal").classList.contains("open")) renderAchievements();
     return;
   }
   if(d.t==="act"&&net.role==="host"){
@@ -1579,10 +1946,14 @@ function netOnData(d,conn){
     else if(a.kind==="unload"){ unloadTruck(); }
     else if(a.kind==="sleep"){ sleepNow(); }
     else if(a.kind==="sell"){
-      const req=a.load||{}; const keep=S.truckLoad; const sellPart={};
-      for(const id in req){ const n=Math.min(req[id],keep[id]||0); if(n>0) sellPart[id]=n; }
+      const req=a.load||{}; const keep=JSON.parse(JSON.stringify(S.truckLoad)); const sellPart={};
+      for(const id in req){ let take=Math.min(cntOf(req[id]),cntOf(keep[id])); if(take<=0) continue;
+        const sp=qObj(); const src=keep[id]||{};
+        for(const q of ["g","s","n"]){ const t=Math.min(take,src[q]||0); sp[q]=t; take-=t; }
+        sellPart[id]=sp; }
       S.truckLoad=sellPart; sellTruckLoad(a.dest,!!a.night);
-      for(const id in keep){ const rem=keep[id]-(sellPart[id]||0); if(rem>0) S.truckLoad[id]=rem; }
+      for(const id in keep){ const rem=qObj(); ["n","s","g"].forEach(q=>{ rem[q]=(keep[id][q]||0)-((sellPart[id]||{})[q]||0); });
+        if(cntOf(rem)>0) S.truckLoad[id]=rem; }
       refreshTruckCargo(farmTruck); netBroadcastState();
     }
     return;
@@ -1672,6 +2043,8 @@ function init(){
   const hadSave=loadGame();
   if(!S.prices||!Object.keys(S.prices).length) rollPrices();
   if(!hadSave) applyMorning();
+  if(!S.orders||!S.orders.length) rollOrders();
+  checkAchievements(true); refreshTruckModels(); refreshFarmProps();
   layoutFarm(); refreshAllPlots(); refreshHUD(); renderSeedBar(); renderInvBar(); updateSky();
   initInput(); animate(); layoutControls();
   $("saveNote").textContent=hadSave?("💾 セーブデータあり（"+S.day+"日目から つづき）"):"";
@@ -1683,6 +2056,7 @@ function init(){
   $("btnHelp").onclick=()=>openModal("helpModal");
   $("btnQuest").onclick=()=>$("quest").classList.toggle("open");
   $("btnZukanHud").onclick=()=>{ renderZukan(); openModal("zukanModal"); };
+  $("btnAchHud").onclick=()=>{ renderAchievements(); openModal("achModal"); };
   document.querySelectorAll("#seedCatBar .cat-tab").forEach(t=>{ t.onclick=()=>{ seedCat=t.dataset.cat; renderSeedBar(); sfx("pop"); }; });
   $("driveExit").onclick=()=>{ if(!drive.arrived) endDrive(); };
   $("sndBtn").onclick=()=>{ muted=!muted; $("sndBtn").textContent=muted?"🔇":"🔊"; if(!muted) sfx("pop"); };
