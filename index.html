@@ -286,7 +286,7 @@
     <div style="font-weight:800;font-size:13px;margin-bottom:6px;">通信ログ</div>
     <div id="netLog"></div>
   </div>
-  <p style="font-size:12px;color:var(--ink2);font-weight:700;">バージョン 3 ／ バージョンが違っても警告だけで、接続は切れません。</p>
+  <p style="font-size:12px;color:var(--ink2);font-weight:700;">バージョン 4 ／ バージョンが違っても警告だけで、接続は切れません。</p>
 </div></div>
 
 <!-- Help modal -->
@@ -294,6 +294,8 @@
   <h2>❓ あそびかた <button class="x" data-close>✕</button></h2>
   <div style="line-height:1.85;font-size:14.5px;">
     <p>🚶 <b>歩き回るゲーム</b>：左下のスティック（PCは WASD / 矢印キー）で自分が歩くよ。畑・種屋・トラックなどに<b>近づくと、右下にボタンが出る</b>。ボタン（PCは E / スペースでもOK）で実行しよう。</p>
+    <p>🎥 <b>カメラは完全手動</b>：画面をドラッグ／スワイプすると視点がぐるっと回るよ。ピンチやマウスホイールでズームイン／アウト。<b>カメラが勝手に回ることは一切ない</b>から、好きな角度で作業できる。歩く方向はカメラの向き基準だよ。</p>
+    <p>🗺️ <b>広いマップ</b>：農場の外には川と橋、森、隣の畑、風車、納屋があって、東の地平線には出荷先の工場も見えるよ。散歩してみてね。</p>
     <p>🌱 <b>育てる</b>：種屋に近づいて種を買い、下のバーで種を選んで、畑のそばで「植える」→「水やり」→育ったら「収穫」！作物は全50種（野菜20・果物20・稲5・その他5）。</p>
     <p>🌾 <b>田んぼ</b>：お米・レンコンなどの「稲・田んぼ」作物は、手前にある水色の田んぼマスに近づいて植えるよ。田んぼは水やり不要で毎日育つよ。</p>
     <p>🌧️ <b>天気</b>：雨の日は水やりいらず。季節外れの作物は育ちがゆっくりになるよ。相場は毎日変わるから「いつ売るか」が大事。相場ボードは家のそばにあるよ。</p>
@@ -310,12 +312,13 @@
 <div id="startScreen"><div id="startCard">
   <div class="logo"><span class="moon">🌙</span><br>Moon road farm</div>
   <div class="sub">月夜の道のほとりで、のんびり畑しごと。<br>育てて、トラックで走って、いろんな工場へ出荷しよう。</div>
-  <span class="ver">バージョン 3</span>
+  <span class="ver">バージョン 4</span>
   <input type="text" id="nameInput" maxlength="10" placeholder="なまえ（オンライン用）">
   <button class="big-btn green" id="btnStart">▶ 農場をはじめる</button>
   <button class="big-btn blue" id="btnStartOnline">👥 オンラインで一緒に</button>
   <div class="howto">
     🚶 スティックで歩いて、畑・種屋・トラックに近づくとボタンが出るよ。<br>
+    🎥 画面ドラッグで視点を自由に回せる（自動では回らないよ）。ピンチ／ホイールでズーム。<br>
     🌱 植える → 💧 水やり → 🌾 収穫 → 🚚 トラックに積む → 🌙 夜の道を走って市場や工場へ出荷！<br>
     作物は全50種、お金は現実と同じ「円」。乗り物を買い替えて大きくしていこう。<br>
     目標は借金¥600,000の完済と、農場ランク「伝説の農家」！
@@ -326,10 +329,10 @@
 <script>
 "use strict";
 /* ============================================================
-   Moon road farm  バージョン 3
+   Moon road farm  バージョン 4
    ほんわか3Dファーミングシミュレーター：自分で歩き回る三人称視点・作物50種・田んぼ・工場出荷・車両買い替え・円経済
    ============================================================ */
-const VERSION = "3";
+const VERSION = "4";
 const SAVE_KEY = "moonroadfarm_save_v1";
 
 /* ---------- 作物データ（全50種・価格は現実の円スケール） ---------- */
@@ -538,8 +541,9 @@ let mode="farm";
 /* 歩行入力＆三人称カメラ＆近接アクション */
 const moveInput={x:0,y:0};   /* スティック（x:右+ / y:下+） */
 const keyVec={x:0,y:0};      /* WASD（スティックと同じ向き） */
-let camYaw=0, camPos=null, ctxPrimary=null;
-const COLLIDERS=[{x:-11.5,z:-6.5,r:2.9},{x:12.5,z:-6,r:2.8},{x:-12.5,z:3.5,r:2.6},{x:6.6,z:6,r:1.8}];
+let camYaw=Math.PI, camPitch=0.46, camDist=9.0, camPos=null, ctxPrimary=null;
+const COLLIDERS=[{x:-11.5,z:-6.5,r:2.9},{x:12.5,z:-6,r:2.8},{x:-12.5,z:3.5,r:2.6},{x:6.6,z:6,r:1.8},{x:34,z:-14,r:4.2},{x:40.5,z:-15,r:1.8},{x:-30,z:-20,r:1.7}];
+let windmillBlades=null; const cloudGroups=[];
 function angLerp(a,b,t){ let d=(b-a)%(Math.PI*2); if(d>Math.PI)d-=Math.PI*2; if(d<-Math.PI)d+=Math.PI*2; return a+d*t; }
 
 function makeTextSprite(text,opts){
@@ -605,18 +609,106 @@ function plotPos(idx){
 }
 function buildFarm(){
   farmScene=new THREE.Scene(); farmScene.background=new THREE.Color(0xaee3ff);
-  farmScene.fog=new THREE.Fog(0xaee3ff,40,110);
-  farmCam=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,0.1,300);
+  farmScene.fog=new THREE.Fog(0xaee3ff,55,250);
+  farmCam=new THREE.PerspectiveCamera(46,innerWidth/innerHeight,0.1,900);
   frameFarmCam();
   farmHemi=new THREE.HemisphereLight(0xffffff,0x88aa66,0.95); farmScene.add(farmHemi);
-  farmSun=new THREE.DirectionalLight(0xfff2cc,0.9); farmSun.position.set(14,22,8); farmScene.add(farmSun);
-  // 地面
-  const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,70), new THREE.MeshLambertMaterial({color:0x8fce6e}));
-  ground.rotation.x=-Math.PI/2; ground.position.z=2; farmScene.add(ground);
-  // 月夜の道（手前）
-  const road=new THREE.Mesh(new THREE.PlaneGeometry(90,5.4), new THREE.MeshLambertMaterial({color:0x9a8d7a}));
-  road.rotation.x=-Math.PI/2; road.position.set(0,0.02,11.5); farmScene.add(road);
-  for(let i=0;i<12;i++) box(1.4,0.03,0.28,0xfff6d8,-40+i*7.4,0.045,11.5,farmScene);
+  farmSun=new THREE.DirectionalLight(0xfff2cc,0.9); farmSun.position.set(18,30,12); farmScene.add(farmSun);
+  farmSun.castShadow=true; farmSun.shadow.mapSize.set(1024,1024);
+  farmSun.shadow.camera.left=-50; farmSun.shadow.camera.right=50; farmSun.shadow.camera.top=50; farmSun.shadow.camera.bottom=-50; farmSun.shadow.camera.far=95;
+  // ===== 地形：広大な田園（単色ベタ塗りではなく、色違いタイルのパッチワーク） =====
+  const ground=new THREE.Mesh(new THREE.PlaneGeometry(340,280), new THREE.MeshLambertMaterial({color:0x7fb45e}));
+  ground.rotation.x=-Math.PI/2; ground.position.set(0,0,-10); ground.receiveShadow=true; farmScene.add(ground);
+  const patchCols=[0x8fce6e,0x9ccb6d,0x86c765,0xa8d47a,0x7ab85c,0xdcc97e,0x93c168,0xb5d98a];
+  let pi=0;
+  for(let gx=-150;gx<=150;gx+=30){ for(let gz=-130;gz<=110;gz+=24){
+    pi++; const cx=gx+15, cz=gz+12;
+    if(cx>-32&&cx<32&&cz>-24&&cz<24) continue;        // 農場中心部は空ける
+    if(cz>-56&&cz<-36) continue;                      // 川の帯
+    if(cz>5&&cz<18) continue;                         // メイン道路の帯
+    if(Math.abs(cx)<6&&cz<0&&cz>-60) continue;        // 北への小道
+    const tile=new THREE.Mesh(new THREE.PlaneGeometry(29.4,23.4), new THREE.MeshLambertMaterial({color:patchCols[(pi*7+((gx/30)|0)*3+patchCols.length*8)%patchCols.length]}));
+    tile.rotation.x=-Math.PI/2; tile.position.set(cx,0.012+(pi%3)*0.006,cz); tile.receiveShadow=true; farmScene.add(tile);
+  }}
+  // 農場の広場（明るい草地＋建物まわりの土）
+  const yard=new THREE.Mesh(new THREE.PlaneGeometry(48,32), new THREE.MeshLambertMaterial({color:0xa9c67c}));
+  yard.rotation.x=-Math.PI/2; yard.position.set(0,0.02,-2); yard.receiveShadow=true; farmScene.add(yard);
+  const dirt=new THREE.Mesh(new THREE.PlaneGeometry(22,13), new THREE.MeshLambertMaterial({color:0xcbb489}));
+  dirt.rotation.x=-Math.PI/2; dirt.position.set(-6,0.03,-4); dirt.receiveShadow=true; farmScene.add(dirt);
+  // 月夜の道（東西にまっすぐ伸びるメイン道路）
+  const road=new THREE.Mesh(new THREE.PlaneGeometry(340,5.4), new THREE.MeshLambertMaterial({color:0x9a8d7a}));
+  road.rotation.x=-Math.PI/2; road.position.set(0,0.04,11.5); road.receiveShadow=true; farmScene.add(road);
+  for(let i=0;i<44;i++) box(1.4,0.03,0.28,0xfff6d8,-160+i*7.4,0.065,11.5,farmScene);
+  // 北への小道（川の橋へ／橋の向こうへ）
+  const npath=new THREE.Mesh(new THREE.PlaneGeometry(4.4,26), new THREE.MeshLambertMaterial({color:0xcbb489}));
+  npath.rotation.x=-Math.PI/2; npath.position.set(0,0.035,-27); npath.receiveShadow=true; farmScene.add(npath);
+  const npath2=new THREE.Mesh(new THREE.PlaneGeometry(4.4,22), new THREE.MeshLambertMaterial({color:0xcbb489}));
+  npath2.rotation.x=-Math.PI/2; npath2.position.set(0,0.035,-63); npath2.receiveShadow=true; farmScene.add(npath2);
+  // 川（北側を流れる・2層で流れ感）
+  const river=new THREE.Mesh(new THREE.PlaneGeometry(340,11), new THREE.MeshLambertMaterial({color:0x5ea9dd}));
+  river.rotation.x=-Math.PI/2; river.position.set(0,0.03,-46); farmScene.add(river);
+  const river2=new THREE.Mesh(new THREE.PlaneGeometry(340,4), new THREE.MeshLambertMaterial({color:0x8ec9ee}));
+  river2.rotation.x=-Math.PI/2; river2.position.set(0,0.045,-46); farmScene.add(river2);
+  box(340,0.14,1.2,0xe3d3a8,0,0.05,-51.8,farmScene); box(340,0.14,1.2,0xe3d3a8,0,0.05,-40.2,farmScene);
+  // 木の橋
+  const bridge=new THREE.Group(); bridge.position.set(0,0,-46); farmScene.add(bridge);
+  box(4.6,0.35,13.5,0xa9805a,0,0.32,0,bridge);
+  box(0.18,0.55,13.5,0x8a6a48,-2.2,0.75,0,bridge); box(0.18,0.55,13.5,0x8a6a48,2.2,0.75,0,bridge);
+  for(let i=0;i<5;i++){ box(0.22,0.85,0.22,0x8a6a48,-2.2,0.7,-6+i*3,bridge); box(0.22,0.85,0.22,0x8a6a48,2.2,0.7,-6+i*3,bridge); }
+  // なだらかな丘
+  [[-70,-20,16],[80,-30,20],[-90,30,18],[95,25,14],[-60,-84,22],[70,-88,24],[0,-108,26]].forEach(h=>{
+    const m=ball(h[2],0x6fae56,0,0,0,farmScene); m.position.set(h[0],-h[2]*0.55,h[1]); m.scale.y=0.5; });
+  // 遠くの山々（雪帽子つき）
+  [[-120,-120,34,52],[-60,-128,28,44],[10,-132,38,58],[80,-126,30,46],[140,-110,34,50],[-150,-40,30,46],[150,-30,32,48],[-152,50,28,42],[152,60,30,44],[-120,118,32,46],[40,124,36,52],[130,116,30,44]].forEach(mn=>{
+    const m=new THREE.Mesh(new THREE.ConeGeometry(mn[2],mn[3],7), new THREE.MeshLambertMaterial({color:0x5d7a94}));
+    m.position.set(mn[0],mn[3]/2-2,mn[1]); farmScene.add(m);
+    const cap=new THREE.Mesh(new THREE.ConeGeometry(mn[2]*0.42,mn[3]*0.34,7), new THREE.MeshLambertMaterial({color:0xffffff}));
+    cap.position.set(mn[0],mn[3]-2-mn[3]*0.17,mn[1]); farmScene.add(cap);
+  });
+  // 隣の畑（畝の筋つき）
+  function neighborField(x,z,w,d,base,rowC,rows){
+    const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d), new THREE.MeshLambertMaterial({color:base}));
+    f.rotation.x=-Math.PI/2; f.position.set(x,0.05,z); f.receiveShadow=true; farmScene.add(f);
+    for(let i=0;i<rows;i++) box(0.5,0.22,d-1.5,rowC,x-w/2+(i+0.5)*(w/rows),0.14,z,farmScene);
+  }
+  neighborField(52,-24,34,20,0x9a6b4f,0xe3c878,9);
+  neighborField(56,26,30,16,0x7c5a3c,0x5da24e,8);
+  neighborField(-52,28,30,18,0x9a6b4f,0x7ec850,8);
+  neighborField(-56,-26,26,16,0x8a6a48,0xd8b25e,7);
+  // 納屋とサイロ（東のエリア）
+  const barn=new THREE.Group(); barn.position.set(34,0,-14); farmScene.add(barn);
+  box(6.4,3.4,5,0xc4553b,0,1.7,0,barn);
+  const broof=new THREE.Mesh(new THREE.ConeGeometry(5.2,2.2,4), new THREE.MeshLambertMaterial({color:0x8a4a3a}));
+  broof.position.y=4.5; broof.rotation.y=Math.PI/4; barn.add(broof);
+  box(2.2,2.4,0.14,0xfff3da,0,1.2,2.55,barn); box(1.1,1.1,0.14,0xfff3da,0,2.6,2.55,barn);
+  const barnSign=makeTextSprite("🐄 納屋",{fs:50,bg:"rgba(255,248,236,0.92)",scale:0.0068});
+  barnSign.position.set(34,6.4,-10.4); farmScene.add(barnSign);
+  const silo=new THREE.Group(); silo.position.set(40.5,0,-15); farmScene.add(silo);
+  const siloBody=new THREE.Mesh(new THREE.CylinderGeometry(1.5,1.5,6.4,14), new THREE.MeshLambertMaterial({color:0xcfd6dd}));
+  siloBody.position.y=3.2; silo.add(siloBody);
+  const siloTop=new THREE.Mesh(new THREE.SphereGeometry(1.5,14,8,0,Math.PI*2,0,Math.PI/2), new THREE.MeshLambertMaterial({color:0x9fb2bd}));
+  siloTop.position.y=6.4; silo.add(siloTop);
+  // 風車（西・羽根は回る）
+  const wm=new THREE.Group(); wm.position.set(-30,0,-20); farmScene.add(wm);
+  const wmTower=new THREE.Mesh(new THREE.CylinderGeometry(0.5,0.95,6.4,8), new THREE.MeshLambertMaterial({color:0xe8dcc8}));
+  wmTower.position.y=3.2; wm.add(wmTower);
+  windmillBlades=new THREE.Group(); windmillBlades.position.set(0,6.2,0.8); wm.add(windmillBlades);
+  for(let i=0;i<4;i++){ const holder=new THREE.Group(); holder.rotation.z=i*Math.PI/2; windmillBlades.add(holder); box(0.55,2.7,0.08,0xfff3da,0,1.5,0,holder); }
+  ball(0.28,0xe08a6d,0,6.2,0.85,wm);
+  const wmSign=makeTextSprite("🌀 風車",{fs:46,bg:"rgba(255,248,236,0.9)",scale:0.006});
+  wmSign.position.set(-30,8.8,-18.6); farmScene.add(wmSign);
+  // 遠景の工場シルエット（東の地平線・出荷先の方向が見える）
+  DESTS.forEach((d,i)=>{ if(d.id==="market") return;
+    const fx=118+((i%2)*10), fz=-52+i*17;
+    box(13,6.5,8,0x8d99a6,fx,3.25,fz,farmScene); box(14,1,9,0x6b7885,fx,6.9,fz,farmScene);
+    box(1.6,7,1.6,0x77828e,fx+4.4,9.5,fz-2,farmScene); box(1.6,5.4,1.6,0x77828e,fx-4.6,8.6,fz+1,farmScene);
+    const fs2=makeTextSprite(d.emoji+" "+d.name,{fs:44,bg:"rgba(255,248,236,0.9)",scale:0.010});
+    fs2.position.set(fx,10.8,fz); farmScene.add(fs2);
+  });
+  // 道路沿いのフェンス（農場の前）
+  for(let fx2=-44;fx2<=44;fx2+=2.9){ if(fx2>-15&&fx2<15) continue; box(0.14,0.95,0.14,0xa9805a,fx2,0.48,8.7,farmScene); }
+  box(30,0.1,0.08,0xb08a5e,-29.5,0.86,8.7,farmScene); box(30,0.1,0.08,0xb08a5e,29.5,0.86,8.7,farmScene);
+  box(30,0.1,0.08,0xb08a5e,-29.5,0.45,8.7,farmScene); box(30,0.1,0.08,0xb08a5e,29.5,0.45,8.7,farmScene);
   // 家
   const house=new THREE.Group(); house.position.set(-11.5,0,-6.5); farmScene.add(house);
   box(4.6,2.8,3.8,0xfff3da,0,1.4,0,house);
@@ -652,20 +744,32 @@ function buildFarm(){
   box(2.9,0.3,0.2,0x5d9643,0,2.85,0,bdB);
   const bdSign=makeTextSprite("📊 相場",{fs:52,bg:"rgba(255,248,236,0.95)",scale:0.0068});
   bdSign.position.set(-8.5,3.6,-3.4); farmScene.add(bdSign);
-  // 木と花
-  [[-14,-1],[16.5,-8.5],[15,3],[-16.5,7],[8,-10],[-7,-11],[16,-3]].forEach(p=>{
-    const t=new THREE.Group(); t.position.set(p[0],0,p[1]); farmScene.add(t);
+  // 木と森
+  function treeAt(x,z,s,c1,c2){ const t=new THREE.Group(); t.position.set(x,0,z); t.scale.setScalar(s||1); farmScene.add(t);
     box(0.34,1.3,0.34,0x9a6b4f,0,0.65,0,t);
-    ball(1.15,0x5da24e,0,2.1,0,t); ball(0.8,0x6fb45c,0.7,1.6,0.3,t); ball(0.75,0x6fb45c,-0.7,1.7,-0.2,t);
-  });
-  for(let i=0;i<26;i++){ const f=ball(0.09,[0xffb7c5,0xfff1a8,0xffffff][i%3],-16+Math.random()*32,0.12,6+Math.random()*4,farmScene); f.scale.y=1.4; }
+    ball(1.15,c1||0x5da24e,0,2.1,0,t); ball(0.8,c2||0x6fb45c,0.7,1.6,0.3,t); ball(0.75,c2||0x6fb45c,-0.7,1.7,-0.2,t); return t; }
+  [[-14,-1],[16.5,-8.5],[15,3],[-16.5,7],[8,-10],[-7,-11],[16,-3]].forEach(p=>treeAt(p[0],p[1],1));
+  const forestCols=[[0x4c8a44,0x5da24e],[0x3f7d3c,0x4c8a44],[0x5da24e,0x77b45e],[0x6a9e4a,0x86b95e]];
+  let fi=0;
+  for(let tx=-90;tx<=90;tx+=7.5){ for(let tz=-88;tz<=-58;tz+=8){ fi++; if(Math.abs(tx)<8&&tz>-74) continue;
+    treeAt(tx+((fi*37)%5)-2.5, tz+((fi*53)%5)-2.5, 1.15+((fi*29)%40)/40, forestCols[fi%4][0], forestCols[fi%4][1]); } }
+  for(let i=0;i<26;i++){ const sx=i%2?1:-1; treeAt(sx*(62+((i*41)%26)), -50+((i*67)%95), 1.1+((i*31)%50)/50, forestCols[i%4][0], forestCols[i%4][1]); }
+  treeAt(10,-66,2.6,0x4c8a44,0x6fb45c); // 川向こうの大樹（目印）
+  // 花と岩の散らし
+  for(let i=0;i<70;i++){ const f=ball(0.09,[0xffb7c5,0xfff1a8,0xffffff,0xffd1a8][i%4],-34+((i*47)%680)/10,0.12,-16+((i*89)%360)/10,farmScene); f.scale.y=1.4; }
+  for(let i=0;i<14;i++){ const r=ball(0.4+((i*23)%40)/100,0x9aa0a3,-60+((i*97)%1200)/10,0.18,-40+((i*61)%800)/10,farmScene); r.scale.y=0.6; }
   // 月と星
-  moonMesh=ball(2.2,0xfff6cf,26,20,-42,farmScene,{emissive:0x888055});
+  moonMesh=ball(3.4,0xfff6cf,95,58,-170,farmScene,{emissive:0x888055});
   const starGeo=new THREE.BufferGeometry(); const pts=[];
-  for(let i=0;i<350;i++) pts.push(-60+Math.random()*120, 14+Math.random()*30, -50+Math.random()*30);
+  for(let i=0;i<600;i++) pts.push(-220+Math.random()*440, 18+Math.random()*70, -200+Math.random()*260);
   starGeo.setAttribute("position", new THREE.Float32BufferAttribute(pts,3));
-  starMat=new THREE.PointsMaterial({color:0xffffff,size:0.35,transparent:true,opacity:0});
+  starMat=new THREE.PointsMaterial({color:0xffffff,size:0.5,transparent:true,opacity:0});
   farmScene.add(new THREE.Points(starGeo,starMat));
+  // 雲（ゆっくり流れる）
+  for(let i=0;i<7;i++){ const cl=new THREE.Group(); cl.position.set(-140+((i*53)%280), 27+((i*29)%12), -90+((i*71)%150));
+    const cm=new THREE.MeshLambertMaterial({color:0xffffff,transparent:true,opacity:0.92});
+    [[2.6,0,0,0],[1.9,2.2,-0.3,0.4],[1.7,-2.1,-0.25,-0.3],[1.4,0.6,0.7,-0.5]].forEach(p=>{ const b=new THREE.Mesh(new THREE.SphereGeometry(p[0],10,8),cm); b.position.set(p[1],p[2],p[3]); cl.add(b); });
+    farmScene.add(cl); cloudGroups.push(cl); }
   // 温室（建物だけ先に作り、表示切替）
   const gh=new THREE.Group(); gh.name="greenhouse"; farmScene.add(gh);
   box(6.4,0.18,6.0,0xd9c9a8,0,0.09,0,gh);
@@ -697,6 +801,8 @@ function buildFarm(){
   avatar=makeFarmer(AV_COLORS[0]); avatar.position.set(3,0,5); farmScene.add(avatar);
   remoteAvatar=makeFarmer(AV_COLORS[1]); remoteAvatar.visible=false; farmScene.add(remoteAvatar);
   farmTruck=makeTruck(0xf2f0e6); farmTruck.position.set(6.6,0,6.0); farmTruck.rotation.y=Math.PI; farmScene.add(farmTruck);
+  // 影：透明・不可視以外のメッシュに付ける（地面は受け側にもなる）
+  farmScene.traverse(o=>{ if(o.isMesh){ const mt=o.material; if(mt&&mt.visible!==false&&!mt.transparent){ o.castShadow=true; o.receiveShadow=true; } } });
   layoutFarm();
 }
 function frameFarmCam(){
@@ -705,12 +811,14 @@ function frameFarmCam(){
 }
 function updateFarmCamera(dt){
   if(!avatar||!farmCam) return;
+  /* 手動カメラ：位置だけキャラに追随し、向き（camYaw/camPitch）と距離（camDist）はプレイヤーが決める。自動では絶対に回らない */
   const fx=Math.sin(camYaw), fz=Math.cos(camYaw);
-  const des=new THREE.Vector3(avatar.position.x-fx*7.4, 3.8, avatar.position.z-fz*7.4);
+  const horiz=Math.cos(camPitch)*camDist, h=Math.sin(camPitch)*camDist;
+  const des=new THREE.Vector3(avatar.position.x-fx*horiz, 0.7+h, avatar.position.z-fz*horiz);
   if(!camPos) camPos=des.clone();
-  camPos.lerp(des, 1-Math.exp(-dt*4.2));
+  camPos.lerp(des, 1-Math.exp(-dt*7));
   farmCam.position.copy(camPos);
-  farmCam.lookAt(avatar.position.x+fx*2.6, 1.15, avatar.position.z+fz*2.6);
+  farmCam.lookAt(avatar.position.x, 1.25, avatar.position.z);
 }
 function paddyPos(idx){
   const cnt=paddyCount();
@@ -1299,12 +1407,11 @@ function animate(){
         const sp=5.4*Math.min(1,ml);
         avatar.position.x+=dx/dl*sp*dt; avatar.position.z+=dz/dl*sp*dt;
         avatar.rotation.y=angLerp(avatar.rotation.y, Math.atan2(dx,dz), 1-Math.exp(-dt*11));
-        camYaw=angLerp(camYaw, avatar.rotation.y, 1-Math.exp(-dt*3.4));
         avatar.position.y=Math.abs(Math.sin(performance.now()*0.016))*0.08;
         COLLIDERS.forEach(c=>{ const cx=avatar.position.x-c.x, cz=avatar.position.z-c.z; const cd=Math.hypot(cx,cz);
           if(cd<c.r&&cd>0.001){ avatar.position.x=c.x+cx/cd*c.r; avatar.position.z=c.z+cz/cd*c.r; } });
-        avatar.position.x=Math.max(-20,Math.min(20,avatar.position.x));
-        avatar.position.z=Math.max(-13,Math.min(14,avatar.position.z));
+        avatar.position.x=Math.max(-68,Math.min(68,avatar.position.x));
+        avatar.position.z=Math.max(-58,Math.min(64,avatar.position.z));
       } else avatar.position.y=0;
       updateFarmCamera(dt);
       updateContext();
@@ -1314,6 +1421,9 @@ function animate(){
     // 実りの星をくるくる
     const tt=performance.now()*0.003;
     plotGroups.forEach(g=>{ const cg=g.getObjectByName("crop"); if(cg){ const st=cg.getObjectByName("star"); if(st){ st.rotation.y=tt; st.position.y=1.75+Math.sin(tt*2)*0.08; } } });
+    // 風車の羽根と流れる雲
+    if(windmillBlades) windmillBlades.rotation.z+=dt*0.9;
+    cloudGroups.forEach((cl,i)=>{ cl.position.x+=dt*(0.35+(i%3)*0.12); if(cl.position.x>175) cl.position.x=-175; });
     renderer.render(farmScene,farmCam);
   } else if(started && mode==="drive"){
     updateDrive(dt);
@@ -1343,13 +1453,30 @@ function initStick(){
   const end=e=>{ if(e.pointerId===pid){ pid=null; moveInput.x=0; moveInput.y=0; setKnob(0,0); } };
   base.addEventListener("pointerup",end); base.addEventListener("pointercancel",end);
 }
+/* 手動カメラ入力：キャンバスをドラッグで回転、2本指ピンチ／ホイールでズーム */
+function initCameraInput(){
+  const cv=renderer.domElement; if(!cv) return;
+  const ptrs=new Map(); let pinchD=0;
+  cv.addEventListener("pointerdown",e=>{ ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===2){ const p=[...ptrs.values()]; pinchD=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y); }
+    try{ cv.setPointerCapture(e.pointerId); }catch(err){} });
+  cv.addEventListener("pointermove",e=>{ if(!ptrs.has(e.pointerId)) return;
+    const prev=ptrs.get(e.pointerId); const dx=e.clientX-prev.x, dy=e.clientY-prev.y;
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===1){ camYaw-=dx*0.0058; camPitch=Math.max(0.10,Math.min(1.25,camPitch+dy*0.0042)); }
+    else if(ptrs.size===2){ const p=[...ptrs.values()]; const nd=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
+      if(pinchD>0&&nd>0){ camDist=Math.max(4.5,Math.min(17,camDist*pinchD/nd)); } pinchD=nd; } });
+  const end=e=>{ ptrs.delete(e.pointerId); pinchD=0; };
+  cv.addEventListener("pointerup",end); cv.addEventListener("pointercancel",end);
+  cv.addEventListener("wheel",e=>{ e.preventDefault(); camDist=Math.max(4.5,Math.min(17,camDist*(e.deltaY>0?1.12:0.89))); },{passive:false});
+}
 function initInput(){
   const bindHold=(id,key)=>{ const el=$(id);
     const on=e=>{ e.preventDefault(); drive.keys[key]=true; el.classList.add("held"); };
     const off=e=>{ drive.keys[key]=false; el.classList.remove("held"); };
     el.addEventListener("pointerdown",on); el.addEventListener("pointerup",off); el.addEventListener("pointerleave",off); el.addEventListener("pointercancel",off); };
   bindHold("btnGas","gas"); bindHold("btnBrake","brake"); bindHold("btnLeft","left"); bindHold("btnRight","right");
-  initStick();
+  initStick(); initCameraInput();
   addEventListener("keydown",e=>{
     const tag=(e.target&&e.target.tagName)||"";
     if(tag==="INPUT"||tag==="TEXTAREA") return;
@@ -1538,6 +1665,7 @@ function init(){
   renderer=new THREE.WebGLRenderer({antialias:true});
   renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));
   renderer.setSize(innerWidth,innerHeight);
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   document.getElementById("game").appendChild(renderer.domElement);
   clock=new THREE.Clock();
   buildFarm(); buildDrive();
